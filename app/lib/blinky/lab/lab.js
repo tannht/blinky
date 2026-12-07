@@ -157,8 +157,8 @@ class Lab {
       <button class="lab-btn lab-ico" data-lab="redo" disabled title="${tr('Redo')} (${modKey}Shift+Z)" aria-label="${tr('Redo')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M10.5 4.5h3v3M13.2 4.8A5.5 5.5 0 1 0 12.5 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Redo')}</span></button>
       <button class="lab-btn lab-ico" data-lab="reset" title="${tr('Reset workbench')}" aria-label="${tr('Reset workbench')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Reset')}</span></button>
       ${driveEnabled() ? `<span class="lab-sep" aria-hidden="true"></span>
-      <button class="lab-btn" data-lab="drive-save" title="${tr('Save this workbench to your Google Drive')}">${tr('Save to Drive')}</button>
-      <button class="lab-btn" data-lab="drive-load" title="${tr('Open the workbench saved in your Google Drive')}">${tr('Open from Drive')}</button>` : ''}
+      <button class="lab-btn lab-ico lab-icon-only" data-lab="drive-save" data-tip="${tr('Save to Drive')}" aria-label="${tr('Save this workbench to your Google Drive')}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5a3 3 0 0 1-.4-5.97 4.5 4.5 0 0 1 8.65-1.2A3.3 3.3 0 0 1 12 12.5"/><path d="M8 14V8.5M5.8 10.6 8 8.4l2.2 2.2"/></svg></button>
+      <button class="lab-btn lab-ico lab-icon-only" data-lab="drive-load" data-tip="${tr('Open from Drive')}" aria-label="${tr('Open the workbench saved in your Google Drive')}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5a3 3 0 0 1-.4-5.97 4.5 4.5 0 0 1 8.65-1.2A3.3 3.3 0 0 1 12 12.5"/><path d="M8 8.4v5.5M5.8 11.8 8 14l2.2-2.2"/></svg></button>` : ''}
       <span class="lab-sep" aria-hidden="true"></span>
       <button class="lab-btn" data-lab="view">${tr('Top view')}</button>
       <button class="lab-btn" data-lab="sound" aria-pressed="true">${tr('Sound on')}</button>
@@ -747,18 +747,18 @@ class Lab {
   // Both handlers must reach driveSave/driveLoad before any await: the sign-in popup needs the click gesture.
   async _driveSave() {
     const data = { app: 'blinky', v: 1, mode: this.mode, missionId: this.mission?.id || null, snap: this._snapshot() };
-    this._hint(tr('Saving to your Google Drive…'));
-    try { await driveSave(data); this._hint(tr('Saved to your Google Drive.')); emit({ k: 'lab', l: 'drive-save' }); }
-    catch (e) { this._hint(this._driveError(e)); }
+    clearTimeout(this._flashT); this._hint(tr('Saving to your Google Drive…'));
+    try { await driveSave(data); this._flash(tr('Saved to your Google Drive.')); emit({ k: 'lab', l: 'drive-save' }); }
+    catch (e) { this._flash(this._driveError(e), true); }
   }
   async _driveLoad() {
     let data;
-    this._hint(tr('Opening from your Google Drive…'));
-    try { data = await driveLoad(); } catch (e) { return this._hint(this._driveError(e)); }
-    if (!data) return this._hint(tr('Nothing saved in your Google Drive yet. Use Save to Drive first.'));
+    clearTimeout(this._flashT); this._hint(tr('Opening from your Google Drive…'));
+    try { data = await driveLoad(); } catch (e) { return this._flash(this._driveError(e), true); }
+    if (!data) return this._flash(tr('Nothing saved in your Google Drive yet. Use Save to Drive first.'), true);
     const snap = cleanSave(data, (t) => this._def(t));
-    if (!snap) return this._hint(tr('The saved workbench could not be read.'));
-    for (const s of snap.items) { const d = this._def(s.type); if (d?._remote && !d._hydrated) { try { await hydrateBoardDef(d); } catch { return this._hint(tr('Could not reach Google Drive. Try again.')); } } }
+    if (!snap) return this._flash(tr('The saved workbench could not be read.'), true);
+    for (const s of snap.items) { const d = this._def(s.type); if (d?._remote && !d._hydrated) { try { await hydrateBoardDef(d); } catch { return this._flash(tr('Could not reach Google Drive. Try again.'), true); } } }
     const m = data.missionId ? this.missions.find(x => x.id === data.missionId) : null;
     const same = m ? this.mission === m : this.mode === 'free';
     const prev = same ? this._snapshot() : null;
@@ -767,7 +767,7 @@ class Lab {
     if (prev) { this.undoStack.push(prev); this.redoStack = []; }   // opening is undoable within the same mode
     this._bar(); this._frameAll(true);
     emit({ k: 'lab', l: 'drive-load' });
-    this._hint(tr('Opened your saved workbench.'));
+    this._flash(tr('Opened your saved workbench.'));
   }
   _driveError(e) {
     const c = e?.message;
@@ -1068,6 +1068,11 @@ class Lab {
     el.innerHTML = o.item && !o.name ? `<b>${esc(o.item.name)}</b><i>${tr('drag to move · R rotates')}</i>` : `<b class="k-${o.kind}">${esc(o.name)}</b><span>${esc(tr(o.fn || ''))}</span><i>${esc(o.item.name)}</i>`;
   }
   _hint(text, warn) { this.el.hint.textContent = text; this.el.hint.classList.toggle('warn', !!warn); }
+  // Status that clears itself (Drive save / open), so it does not sit over the bench.
+  _flash(text, warn, ms = warn ? 5000 : 2500) {
+    this._hint(text, warn); clearTimeout(this._flashT);
+    this._flashT = setTimeout(() => { if (this.el.hint.textContent === text) this._hint(''); }, ms);
+  }
   _frameAll(animate) {
     const bx = new THREE.Box3(); this.items.forEach(i => bx.union(new THREE.Box3().setFromObject(i.holder)));
     if (bx.isEmpty()) bx.set(new THREE.Vector3(-200, 0, -125), new THREE.Vector3(200, 20, 125));
