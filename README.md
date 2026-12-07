@@ -6,6 +6,16 @@ Interactive 3D electronics & maker hardware studio running directly in your brow
 
 Every board, copper trace, silkscreen label, breadboard, and electronic module in Blinky is **generated procedurally by code** — no pre-made 3D model files or photos.
 
+![Board inspector — Arduino Uno R3 with numbered part labels](docs/screenshots/hero-inspector.png)
+
+---
+
+## Screenshots
+
+| 3D Workbench — *Parking sensor* mission | 3D Soldering Assembly |
+|---|---|
+| ![Workbench: Arduino Uno wired to an HC-SR04 ultrasonic sensor and buzzer, with live Serial output](docs/screenshots/workbench-lab.png) | ![Assembly mode: Arduino Uno parts laid out on a tray, ready to place and solder](docs/screenshots/assembly-mode.png) |
+
 ---
 
 ## Features
@@ -54,7 +64,8 @@ blinky/
 │   └── pages/index.vue
 ├── docs/
 │   ├── board-json-schema.md     # Dynamic board JSON schema documentation
-│   └── cloudflare-r2-lofi.md    # R2 streaming & caching guide for lofi audio
+│   ├── cloudflare-r2-lofi.md    # R2 streaming & caching guide for lofi audio
+│   └── screenshots/             # README screenshots
 ├── public/
 │   ├── _headers                 # Cloudflare Pages caching & CORS headers
 │   ├── audio/                   # Local lofi audio tracks
