@@ -1,6 +1,6 @@
 // Blinky Robotics Lab — site UI: 3D board stage, lab mount point, lesson, "find the part" quiz, comparison table.
 import { Viewer } from './core/viewer.js';
-import { setDriveClient } from './lab/drive.js';
+import { setDriveClient, driveEnabled, preloadDrive, signIn, signOut, onAuth } from './lab/drive.js';
 import { BOARDS as RAW_BOARDS } from './boards/index.js';
 import { fetchBoardCatalog, hydrateBoardDef } from './core/boardSchema.js';
 import { mountLofi, setLofiSource } from './lofi.js';
@@ -1017,6 +1017,39 @@ function initSpy() {
 
 // ───────────────────────── toast ─────────────────────────
 let toastTimer = 0;
+// Header Google sign-in. The token is shared with the lab's Save / Open from Drive (lab/drive.js).
+function mountAuth() {
+  const box = $('.auth');
+  if (!box || !driveEnabled()) return () => {};
+  const btn = $('#btn-auth', box), menu = $('.auth__menu', box), pic = $('.auth__pic', box), name = $('.auth__name', box), email = $('.auth__email', box);
+  box.hidden = false;
+  (window.requestIdleCallback || setTimeout)(() => preloadDrive());   // the popup must open in the click itself
+  const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  const render = (u) => {
+    box.classList.toggle('is-in', !!u);
+    name.textContent = u ? u.name || u.email : tr('Sign in');
+    btn.title = u ? u.email : tr('Sign in with Google to save your workbench to Drive');
+    pic.hidden = !(u && u.picture); if (u && u.picture) pic.src = u.picture;
+    email.textContent = u ? u.email : '';
+    if (!u) close();
+  };
+  const offAuth = onAuth(render);
+  render(null);
+  const onBtn = () => {
+    if (box.classList.contains('is-in')) { const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); return; }
+    signIn().then(() => toast(tr('Signed in. Save to Drive is ready on the workbench.')), (e) => toast(
+      e?.message === 'gis-loading' ? tr('Google sign-in is still loading. Try again in a moment.') : e?.message === 'denied' ? tr('Google sign-in was cancelled.') : tr('Could not reach Google Drive. Try again.')));
+  };
+  const onOut = () => { signOut(); toast(tr('Signed out.')); };
+  const onDoc = (e) => { if (!menu.hidden && !box.contains(e.target)) close(); };
+  const onEsc = (e) => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } };
+  btn.addEventListener('click', onBtn);
+  $('.auth__out', box).addEventListener('click', onOut);
+  document.addEventListener('click', onDoc);
+  document.addEventListener('keydown', onEsc);
+  return () => { offAuth(); btn.removeEventListener('click', onBtn); document.removeEventListener('click', onDoc); document.removeEventListener('keydown', onEsc); };
+}
+
 function toast(msg, ms = 2800) {
   if (!el.toast) return;
   el.toast.textContent = msg;
@@ -1207,6 +1240,7 @@ function init() {
 
   mountLofi();
   initLab();
+  const stopAuth = mountAuth();
 
   // Fetch optional remote / JSON-catalog boards without delaying initial Hero render
   loadRemoteBoards(options?.boardsApiUrl);
@@ -1218,6 +1252,7 @@ function init() {
     if (mqReduce.removeEventListener) mqReduce.removeEventListener('change', onReduce);
     if (mqNarrow.removeEventListener) mqNarrow.removeEventListener('change', onNarrow);
     stopAssembly();
+    stopAuth();
     if (state.quiz) clearTimeout(state.quiz.timer);
     try { viewer?.controls?.dispose?.(); viewer?.renderer?.dispose?.(); } catch {}
   };

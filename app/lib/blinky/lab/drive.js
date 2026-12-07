@@ -1,7 +1,7 @@
-// Save / load the workbench as one JSON file in the user's own Google Drive. Browser-only, no backend:
-// Google Identity Services gives a short-lived access token (memory only); scope drive.file lets the app
-// see only files it created, nothing else in the user's Drive.
-const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+// Google sign-in + save / load the workbench as one JSON file in the user's own Google Drive. Browser-only,
+// no backend: Google Identity Services gives a short-lived access token (memory only); scope drive.file lets
+// the app see only files it created, nothing else in the user's Drive. Profile (name, photo) is only shown.
+const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
 const FILE_NAME = 'Blinky workbench.json';
 const API = 'https://www.googleapis.com';
 
@@ -9,6 +9,13 @@ let clientId = '';
 let gis = null;          // promise of the GIS script
 let tokenClient = null;
 let token = null;        // { value, exp }
+let user = null;         // { name, email, picture }
+const listeners = new Set();
+const notify = () => listeners.forEach((fn) => { try { fn(user); } catch {} });
+
+/** Subscribe to sign-in changes (header button). Returns an unsubscribe function. */
+export const onAuth = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+export const getUser = () => user;
 
 export const setDriveClient = (id) => { clientId = id || ''; };
 export const driveEnabled = () => !!clientId;
@@ -36,16 +43,36 @@ function getToken() {
       if (r.error || !r.access_token) return reject(new Error('denied'));
       token = { value: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000 };
       resolve(token.value);
+      if (!user) loadProfile();
     };
     tokenClient.error_callback = () => reject(new Error('denied'));   // popup closed or blocked
     tokenClient.requestAccessToken({ prompt: '' });
   });
 }
 
+async function loadProfile() {
+  try {
+    const r = await fetch(API + '/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token.value } });
+    if (!r.ok) return;
+    const p = await r.json();
+    user = { name: String(p.given_name || p.name || p.email || ''), email: String(p.email || ''), picture: /^https:\/\//.test(p.picture || '') ? p.picture : '' };
+    notify();
+  } catch { /* the header just stays on "Sign in" */ }
+}
+
+/** Header "Sign in" button; must be called synchronously from the click. */
+export const signIn = () => getToken();
+
+export function signOut() {
+  const t = token?.value;
+  token = null; user = null; tokenClient = null; notify();
+  if (t) try { window.google?.accounts?.oauth2?.revoke(t, () => {}); } catch {}
+}
+
 async function api(path, init = {}) {
   const tok = await getToken();
   const res = await fetch(API + path, { ...init, headers: { ...(init.headers || {}), Authorization: 'Bearer ' + tok } });
-  if (res.status === 401) { token = null; throw new Error('expired'); }
+  if (res.status === 401) { token = null; user = null; notify(); throw new Error('expired'); }
   if (!res.ok) throw new Error('http-' + res.status);
   return res;
 }

@@ -66,5 +66,8 @@ export default {
   'The 3D models and the interactive lesson need JavaScript enabled.': 'Mô hình 3D và bài học tương tác cần bật JavaScript.',
   'Language': 'Ngôn ngữ',
   'Privacy': 'Quyền riêng tư',
+  'Sign in': 'Đăng nhập',
+  'Sign out': 'Đăng xuất',
+  'Your workbench saves to your own Google Drive.': 'Bàn mạch được lưu vào Google Drive của chính bạn.',
   'Terms': 'Điều khoản',
 };

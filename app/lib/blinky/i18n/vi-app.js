@@ -126,4 +126,8 @@ export default {
   'Assembly mode could not start for this board.': 'Không khởi động được chế độ lắp ráp cho bo mạch này.',
   'No boards loaded yet. Refresh the page in a moment.': 'Chưa tải được bo mạch nào. Hãy tải lại trang sau giây lát.',
   'Lessons will appear together with the boards.': 'Bài học sẽ xuất hiện cùng với các bo mạch.',
+  'Sign in': 'Đăng nhập',
+  'Sign in with Google to save your workbench to Drive': 'Đăng nhập Google để lưu bàn mạch vào Drive',
+  'Signed in. Save to Drive is ready on the workbench.': 'Đã đăng nhập. Bạn có thể Lưu vào Drive trên bàn mạch.',
+  'Signed out.': 'Đã đăng xuất.',
 };
