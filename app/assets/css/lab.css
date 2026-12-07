@@ -240,7 +240,11 @@ html.lab-noscroll, html.lab-noscroll body { overflow: hidden !important; }
 .lab-icon-only:hover::after, .lab-icon-only:focus-visible::after { opacity: 1; }
 
 /* Saved workbenches sheet (Google Drive) */
-.lab-saves { width: min(720px, 100%); }
+.lab-saves { width: min(720px, 100%); display: flex; flex-direction: column; overflow: hidden; }   /* header, name form and search stay put; only the list scrolls */
+.lab-saves > * { flex: none; }
+.lab-saves > .lab-savelist { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.lab-savehead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lab-savesearch { flex: 0 1 240px; width: 240px; }
 .lab-savenew { display: flex; gap: 8px; }
 .lab-input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-hi); color: var(--ink); font: 14px ui-sans-serif, system-ui, sans-serif; }
 .lab-input:focus { outline: 2px solid var(--ok); outline-offset: 1px; }

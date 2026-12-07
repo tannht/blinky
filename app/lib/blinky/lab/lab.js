@@ -765,12 +765,20 @@ class Lab {
   }
   _showSaves(naming = false) {
     const o = this.el.overlay; o.hidden = false;
-    o.innerHTML = `<div class="lab-sheet lab-saves"><header><h3>${tr('Saved workbenches')}</h3><button class="lab-btn" data-lab="close-overlay">${tr('Close')}</button></header>
+    o.innerHTML = `<div class="lab-sheet lab-saves"><header><h3>${tr('Saved workbenches')}</h3><span class="lab-savehead">
+        <input class="lab-input lab-savesearch" type="search" hidden placeholder="${tr('Search saved workbenches')}" aria-label="${tr('Search saved workbenches')}">
+        <button class="lab-btn lab-ico lab-icon-only lab-savesearch-btn" type="button" data-tip="${tr('Search')}" aria-label="${tr('Search saved workbenches')}" aria-expanded="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.4 10.4 3.6 3.6"/></svg></button>
+        <button class="lab-btn" data-lab="close-overlay">${tr('Close')}</button></span></header>
       <form class="lab-savenew"><input class="lab-input" maxlength="60" value="${esc(this.driveFile?.title || this._defaultTitle())}" aria-label="${tr('Name for this workbench')}"><button class="lab-btn lab-primary" type="submit">${tr('Save as new')}</button></form>
       <p class="lab-savestatus" role="status"></p>
       <div class="lab-savelist"><p class="lab-muted">${tr('Loading your saved workbenches…')}</p></div></div>`;
     const form = o.querySelector('.lab-savenew'), input = form.querySelector('input');
     form.addEventListener('submit', (e) => { e.preventDefault(); this._saveNew(input.value); });
+    const search = o.querySelector('.lab-savesearch'), sBtn = o.querySelector('.lab-savesearch-btn');
+    const openSearch = (on) => { search.hidden = !on; sBtn.setAttribute('aria-expanded', String(on)); if (on) search.focus(); else { search.value = ''; this._filterSaves(); sBtn.focus(); } };
+    sBtn.addEventListener('click', () => openSearch(search.hidden));   // icon toggles; closing clears the filter
+    search.addEventListener('input', () => this._filterSaves());
+    search.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openSearch(false); } });
     if (naming) { input.focus(); input.select(); }
     return this._renderSaves();
   }
@@ -785,11 +793,17 @@ class Lab {
       `<ul class="lab-savelist-ul">${list.map((f) => {
         const info = f.legacy ? this._when(f.modified) : [f.mission || tr('Free build'), tr('{n} parts', { n: f.parts }), tr('{n} wires', { n: f.wires }), this._when(f.modified)].join(' · ');
         const id = esc(f.id), name = esc(f.title);
-        return `<li${f.id === this.driveFile?.id ? ' class="on" aria-current="true"' : ''}><div><b>${name}</b><small>${esc(info)}</small></div><span>
+        return `<li data-q="${esc(`${f.title} ${info}`.toLowerCase())}"${f.id === this.driveFile?.id ? ' class="on" aria-current="true"' : ''}><div><b>${name}</b><small>${esc(info)}</small></div><span>
           <button class="lab-btn lab-primary" data-lab="save-open" data-v="${id}">${tr('Open')}</button>
           <button class="lab-btn" data-lab="save-over" data-v="${id}" aria-label="${tr('Overwrite')} ${name}">${tr('Overwrite')}</button>
           <button class="lab-btn lab-danger" data-lab="save-del" data-v="${id}" aria-label="${tr('Delete')} ${name}">${tr('Delete')}</button></span></li>`;
-      }).join('')}</ul>`;
+      }).join('')}</ul><p class="lab-muted lab-savenone" hidden>${tr('No saved workbenches match your search.')}</p>`;
+    this._filterSaves();
+  }
+  _filterSaves() {   // client-side filter on title + mission + date; the list is already loaded
+    const o = this.el.overlay, q = (o.querySelector('.lab-savesearch')?.value || '').trim().toLowerCase(), items = o.querySelectorAll('.lab-savelist-ul li');
+    let shown = 0; items.forEach((li) => { const hit = !q || li.dataset.q.includes(q); li.hidden = !hit; shown += hit; });
+    const none = o.querySelector('.lab-savenone'); if (none) none.hidden = shown > 0 || !items.length;
   }
   async _saveNew(raw) {
     const title = String(raw || '').trim().slice(0, 60) || this._defaultTitle();
