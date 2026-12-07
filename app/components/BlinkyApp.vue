@@ -295,6 +295,8 @@ onBeforeUnmount(() => {
           <a href="#lesson" data-scroll>{{ t('Lesson') }}</a>
           <a href="#quiz" data-scroll>{{ t('Practice') }}</a>
           <a href="#compare" data-scroll>{{ t('Compare') }}</a>
+          <a :href="vi ? '/vi/privacy/' : '/privacy/'">{{ t('Privacy') }}</a>
+          <a :href="vi ? '/vi/terms/' : '/terms/'">{{ t('Terms') }}</a>
         </nav>
         <div class="foot__end">
           <a class="foot__top" href="#sec-stage" data-scroll><svg class="ico" aria-hidden="true"><use href="#i-up" /></svg><span>{{ t('Back to top') }}</span></a>

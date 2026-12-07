@@ -65,4 +65,6 @@ export default {
   'Back to top': 'Về đầu trang',
   'The 3D models and the interactive lesson need JavaScript enabled.': 'Mô hình 3D và bài học tương tác cần bật JavaScript.',
   'Language': 'Ngôn ngữ',
+  'Privacy': 'Quyền riêng tư',
+  'Terms': 'Điều khoản',
 };

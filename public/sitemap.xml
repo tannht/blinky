@@ -16,4 +16,32 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blinky.io.vn/"/>
     <image:image><image:loc>https://blinky.io.vn/og-image.png</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://blinky.io.vn/privacy/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blinky.io.vn/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://blinky.io.vn/vi/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blinky.io.vn/privacy/"/>
+  </url>
+  <url>
+    <loc>https://blinky.io.vn/vi/privacy/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blinky.io.vn/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://blinky.io.vn/vi/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blinky.io.vn/privacy/"/>
+  </url>
+  <url>
+    <loc>https://blinky.io.vn/terms/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blinky.io.vn/terms/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://blinky.io.vn/vi/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blinky.io.vn/terms/"/>
+  </url>
+  <url>
+    <loc>https://blinky.io.vn/vi/terms/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blinky.io.vn/terms/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://blinky.io.vn/vi/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blinky.io.vn/terms/"/>
+  </url>
 </urlset>

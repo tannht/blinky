@@ -20,7 +20,7 @@ export default defineNuxtConfig({
       },
     },
   },
-  nitro: { prerender: { routes: ['/', '/vi/'] } },
+  nitro: { prerender: { routes: ['/', '/vi/', '/privacy/', '/terms/', '/vi/privacy/', '/vi/terms/'] } },
   css: ['~/assets/css/main.css', '~/assets/css/lab.css', '~/assets/css/assembly.css'],
   app: {
     head: {
