@@ -295,13 +295,12 @@ onBeforeUnmount(() => {
           <a href="#lesson" data-scroll>{{ t('Lesson') }}</a>
           <a href="#quiz" data-scroll>{{ t('Practice') }}</a>
           <a href="#compare" data-scroll>{{ t('Compare') }}</a>
-          <a :href="vi ? '/vi/privacy/' : '/privacy/'">{{ t('Privacy') }}</a>
-          <a :href="vi ? '/vi/terms/' : '/terms/'">{{ t('Terms') }}</a>
         </nav>
         <div class="foot__end">
           <a class="foot__top" href="#sec-stage" data-scroll><svg class="ico" aria-hidden="true"><use href="#i-up" /></svg><span>{{ t('Back to top') }}</span></a>
           <p class="foot__meta">three.js · WebGL</p>
           <p class="foot__meta">Powered by <a href="https://metoolzy.com/" target="_blank" rel="noopener">Metoolzy</a> · <a href="https://aurion.io.vn/" target="_blank" rel="noopener" title="Aurion — system-wide audio enhancer for Mac &amp; Windows">Aurion</a> · <a href="https://vault2fa.io.vn/" target="_blank" rel="noopener" title="Vault2FA — 2FA authenticator in your browser">Vault2FA</a></p>
+          <p class="foot__meta"><a :href="vi ? '/vi/privacy/' : '/privacy/'">{{ t('Privacy') }}</a> · <a :href="vi ? '/vi/terms/' : '/terms/'">{{ t('Terms') }}</a> · © 2026 Metoolzy</p>
         </div>
       </div>
     </footer>

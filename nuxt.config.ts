@@ -9,7 +9,7 @@ export default defineNuxtConfig({
       // Override with NUXT_PUBLIC_BOARDS_API_URL (e.g. https://api.blinky.io.vn/boards on Cloudflare R2 / Workers)
       boardsApiUrl: '/boards',
       // Google OAuth Web client ID for "Save to Drive" (NUXT_PUBLIC_GOOGLE_CLIENT_ID, baked in at generate time). Empty = buttons hidden.
-      googleClientId: '337096079654-3b189pq4a9j12jaebfmql9psd8h4l5to.apps.googleusercontent.com',
+      googleClientId: '',
     },
   },
   routeRules: {
