@@ -56,7 +56,7 @@ Every board, copper trace, silkscreen label, breadboard, and electronic module i
 blinky/
 ├── app/
 │   ├── assets/css/              # Studio, workbench, and assembly styles
-│   ├── lib/robotics/
+│   ├── lib/blinky/
 │   │   ├── app.js               # Main stage, lessons, quiz, comparison table
 │   │   ├── boards/              # Built-in procedural 3D board definitions
 │   │   ├── core/                # Procedural geometry builder, viewer, assembly, schema

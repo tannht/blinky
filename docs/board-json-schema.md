@@ -35,7 +35,7 @@ NUXT_PUBLIC_BOARDS_API_URL=/boards
    }
    ```
 2. `GET <boardsApiUrl>/<file>`
-   Full declarative schema consumed by `buildBoardFromJson(schema, opts)` in `app/lib/robotics/core/boardSchema.js`:
+   Full declarative schema consumed by `buildBoardFromJson(schema, opts)` in `app/lib/blinky/core/boardSchema.js`:
    - `pcb`: `{ w, h, t, r, theme, bottomTheme, finish, holes }`
    - `keepouts`, `pads`, `th`, `traces`, `vias`, `circles`, `texts`
    - `headers`: pin header blocks (`pins: [[silk, name, function, kind], ...]`)

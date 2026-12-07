@@ -1,6 +1,6 @@
 <script setup>
-import VI_PAGE from "~/lib/robotics/i18n/vi-page.js";
-import { SEO_BASE, seoFor, jsonLdFor } from "~/lib/robotics/seo.js";
+import VI_PAGE from "~/lib/blinky/i18n/vi-page.js";
+import { SEO_BASE, seoFor, jsonLdFor } from "~/lib/blinky/seo.js";
 
 const props = defineProps({ locale: { type: String, default: "en" } });
 const vi = props.locale === "vi";
@@ -38,12 +38,13 @@ let cleanup = null;
 
 onMounted(async () => {
   await nextTick();
-  const { initLocale } = await import("~/lib/robotics/i18n.js");
+  const { initLocale } = await import("~/lib/blinky/i18n.js");
   await initLocale(props.locale); // before app.js: its module-level tables read the locale
-  const { mountApp } = await import("~/lib/robotics/app.js");
+  const { mountApp } = await import("~/lib/blinky/app.js");
   cleanup = mountApp({
     lofiUrl: config.public.lofiUrl,
     boardsApiUrl: config.public.boardsApiUrl,
+    googleClientId: config.public.googleClientId,
   });
 });
 

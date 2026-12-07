@@ -1,5 +1,6 @@
 // Blinky Robotics Lab — site UI: 3D board stage, lab mount point, lesson, "find the part" quiz, comparison table.
 import { Viewer } from './core/viewer.js';
+import { setDriveClient } from './lab/drive.js';
 import { BOARDS as RAW_BOARDS } from './boards/index.js';
 import { fetchBoardCatalog, hydrateBoardDef } from './core/boardSchema.js';
 import { mountLofi, setLofiSource } from './lofi.js';
@@ -20,6 +21,7 @@ function track(detail) { try { window.dispatchEvent(new CustomEvent('site:track'
 
 export function mountApp(options = {}) {
   if (options?.lofiUrl) setLofiSource(options.lofiUrl);
+  setDriveClient(options?.googleClientId);
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const boardId = () => (state.def && state.def.id) || '';

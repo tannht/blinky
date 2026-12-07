@@ -6,6 +6,7 @@ import { studioEnv } from '../core/viewer.js';
 import { glowSprite } from '../core/builder.js';
 import { hydrateBoardDef } from '../core/boardSchema.js';
 import { t as tr, localize } from '../i18n.js';
+import { driveEnabled, preloadDrive, driveSave, driveLoad } from './drive.js';
 
 const MODULE_LOADERS = {
   led: () => import('./modules/led.js'),
@@ -109,6 +110,25 @@ function makeBreadboard(built, strips) {
   return { group: grp, yLo, yHi, dispose() { body.geometry.dispose(); body.material.dispose(); top.geometry.dispose(); top.material.dispose(); tex.dispose(); } };
 }
 
+// A Drive file is user-controlled input: keep only known shapes, known part types and bounded counts.
+export function cleanSave(data, hasDef) {
+  const s = data && data.app === 'blinky' && data.snap;
+  if (!s || !Array.isArray(s.items) || !Array.isArray(s.wires)) return null;
+  const num = (v) => (Number.isFinite(v) ? v : 0), str = (v) => (typeof v === 'string' ? v.slice(0, 40) : ''), int = (v) => (Number.isInteger(v) && v >= 0 ? v : -1);
+  const prim = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)).slice(0, 20)) : null);
+  const items = s.items.slice(0, 60).filter((i) => i && typeof i.type === 'string' && str(i.ref) && hasDef(i.type)).map((i) => {
+    const opts = prim(i.opts), st = prim(i.state), state = {};
+    if (st) for (const k of PERSIST_STATE_KEYS) if (Number.isFinite(st[k])) state[k] = st[k];
+    return { ref: str(i.ref), type: i.type, x: num(i.x), y: num(i.y), rot: num(i.rot), ...(opts ? { opts } : {}), ...(Object.keys(state).length ? { state } : {}) };
+  });
+  const refs = new Set(items.map((i) => i.ref));
+  const wires = s.wires.slice(0, 400).filter((w) => w && refs.has(w.aRef) && refs.has(w.bRef) && int(w.aPin) >= 0 && int(w.bPin) >= 0)
+    .map((w) => ({ aRef: w.aRef, aPin: w.aPin, bRef: w.bRef, bPin: w.bPin, ...(typeof w.color === "string" && Object.hasOwn(WIRE, w.color) ? { color: w.color } : {}) }));
+  const drive = (Array.isArray(s.drive) ? s.drive : []).slice(0, 200).filter((d) => d && refs.has(d.ref) && int(d.pin) >= 0 && ['high', 'low', 'pwm', 'blink'].includes(d.mode))
+    .map((d) => ({ ref: d.ref, pin: d.pin, mode: d.mode, duty: Math.max(0, Math.min(1, num(d.duty))) }));
+  return { items, wires, drive };
+}
+
 class Lab {
   constructor(root, { boards = [] } = {}) {
     this.root = root; this.boardDefs = Object.fromEntries(boards.map(b => [b.id, b]));
@@ -116,6 +136,7 @@ class Lab {
     this.mode = 'free'; this.mission = null; this.running = false; this.drive = new Map(); this.serial = []; this.tab = 'steps'; this.sound = true;
     this.undoStack = []; this.redoStack = []; this._lastSnap = null; this._lastSnapKey = '';
     this._dom(); this._three();
+    preloadDrive();
     this._boot();
   }
 
@@ -135,6 +156,9 @@ class Lab {
       <button class="lab-btn lab-ico" data-lab="undo" disabled title="${tr('Undo')} (${modKey}Z)" aria-label="${tr('Undo')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5.5 4.5H2.5v3M2.8 4.8A5.5 5.5 0 1 1 3.5 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Undo')}</span></button>
       <button class="lab-btn lab-ico" data-lab="redo" disabled title="${tr('Redo')} (${modKey}Shift+Z)" aria-label="${tr('Redo')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M10.5 4.5h3v3M13.2 4.8A5.5 5.5 0 1 0 12.5 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Redo')}</span></button>
       <button class="lab-btn lab-ico" data-lab="reset" title="${tr('Reset workbench')}" aria-label="${tr('Reset workbench')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Reset')}</span></button>
+      ${driveEnabled() ? `<span class="lab-sep" aria-hidden="true"></span>
+      <button class="lab-btn" data-lab="drive-save" title="${tr('Save this workbench to your Google Drive')}">${tr('Save to Drive')}</button>
+      <button class="lab-btn" data-lab="drive-load" title="${tr('Open the workbench saved in your Google Drive')}">${tr('Open from Drive')}</button>` : ''}
       <span class="lab-sep" aria-hidden="true"></span>
       <button class="lab-btn" data-lab="view">${tr('Top view')}</button>
       <button class="lab-btn" data-lab="sound" aria-pressed="true">${tr('Sound on')}</button>
@@ -170,6 +194,8 @@ class Lab {
       else if (a === 'undo') this.undo();
       else if (a === 'redo') this.redo();
       else if (a === 'reset') this.resetBench();
+      else if (a === 'drive-save') this._driveSave();
+      else if (a === 'drive-load') this._driveLoad();
       else if (a === 'view') { this.topView = !this.topView; this.el.view.textContent = this.topView ? tr('3D view') : tr('Top view'); this._frameAll(true); }
       else if (a === 'sound') { this.sound = !this.sound; b.textContent = this.sound ? tr('Sound on') : tr('Sound off'); b.setAttribute('aria-pressed', this.sound); if (!this.sound) this._silence(); }
       else if (a === 'full') this._toggleFull();
@@ -716,6 +742,39 @@ class Lab {
     this._restore(next);
     emit({ k: 'lab', l: 'redo' });
     this._hint(tr('Redid change.'));
+  }
+  // ───────────────────────── Google Drive (one file per user, see drive.js) ─────────────────────────
+  // Both handlers must reach driveSave/driveLoad before any await: the sign-in popup needs the click gesture.
+  async _driveSave() {
+    const data = { app: 'blinky', v: 1, mode: this.mode, missionId: this.mission?.id || null, snap: this._snapshot() };
+    this._hint(tr('Saving to your Google Drive…'));
+    try { await driveSave(data); this._hint(tr('Saved to your Google Drive.')); emit({ k: 'lab', l: 'drive-save' }); }
+    catch (e) { this._hint(this._driveError(e)); }
+  }
+  async _driveLoad() {
+    let data;
+    this._hint(tr('Opening from your Google Drive…'));
+    try { data = await driveLoad(); } catch (e) { return this._hint(this._driveError(e)); }
+    if (!data) return this._hint(tr('Nothing saved in your Google Drive yet. Use Save to Drive first.'));
+    const snap = cleanSave(data, (t) => this._def(t));
+    if (!snap) return this._hint(tr('The saved workbench could not be read.'));
+    for (const s of snap.items) { const d = this._def(s.type); if (d?._remote && !d._hydrated) { try { await hydrateBoardDef(d); } catch { return this._hint(tr('Could not reach Google Drive. Try again.')); } } }
+    const m = data.missionId ? this.missions.find(x => x.id === data.missionId) : null;
+    const same = m ? this.mission === m : this.mode === 'free';
+    const prev = same ? this._snapshot() : null;
+    if (!same) { if (m) this.loadMission(m); else this.freeBuild(); }
+    this._restore(snap);
+    if (prev) { this.undoStack.push(prev); this.redoStack = []; }   // opening is undoable within the same mode
+    this._bar(); this._frameAll(true);
+    emit({ k: 'lab', l: 'drive-load' });
+    this._hint(tr('Opened your saved workbench.'));
+  }
+  _driveError(e) {
+    const c = e?.message;
+    if (c === 'denied') return tr('Google sign-in was cancelled.');
+    if (c === 'gis-loading') return tr('Google sign-in is still loading. Try again in a moment.');
+    if (c === 'expired') return tr('Your Google session expired. Click again to sign in.');
+    return tr('Could not reach Google Drive. Try again.');
   }
   resetBench() {
     if (this.running) this.stop();

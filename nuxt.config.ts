@@ -8,6 +8,8 @@ export default defineNuxtConfig({
       lofiUrl: '/audio/lofi.m4a',
       // Override with NUXT_PUBLIC_BOARDS_API_URL (e.g. https://api.blinky.io.vn/boards on Cloudflare R2 / Workers)
       boardsApiUrl: '/boards',
+      // Google OAuth Web client ID for "Save to Drive" (NUXT_PUBLIC_GOOGLE_CLIENT_ID, baked in at generate time). Empty = buttons hidden.
+      googleClientId: '',
     },
   },
   routeRules: {
