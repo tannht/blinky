@@ -264,3 +264,10 @@ html.lab-noscroll, html.lab-noscroll body { overflow: hidden !important; }
 .lab-savehead { flex: 1; }   /* title, search icon and box on the left; the X stays at the right edge */
 .lab-savehead h3 { margin-right: 4px; white-space: nowrap; }
 .lab-sheet header .lab-savehead .lab-icon-only[data-tip]::after { left: 0; right: auto; }
+/* Sheet header: icon buttons and the search box share one 32px height; the box is capped and never touches the X */
+.lab-sheet header { gap: 16px; }
+.lab-sheet header .lab-icon-only { width: 32px; height: 32px; padding: 0; justify-content: center; flex: none; }
+.lab-savehead .lab-savesearch { flex: 0 1 280px; width: 280px; height: 32px; font-size: 13px; }
+.lab-savehead { flex-wrap: wrap; row-gap: 8px; }
+.lab-savehead .lab-savesearch { min-width: 160px; }   /* narrow screens: the box wraps under the title instead of shrinking away */
+.lab-saves > header { align-items: flex-start; }   /* X stays on the title row when the search box wraps */
