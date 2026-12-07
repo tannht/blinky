@@ -1,0 +1,175 @@
+{
+  "id": "esp32c3",
+  "name": "ESP32-C3 SuperMini",
+  "maker": "Generic · Espressif ESP32-C3FH4",
+  "year": 2023,
+  "tagline": "Thumb-sized 160 MHz RISC-V Wi-Fi & BLE",
+  "level": "Beginner",
+  "accent": "#2563eb",
+  "summary": "A postage-stamp sized wireless board built around Espressif’s ESP32-C3FH4 single-core 32-bit RISC-V microcontroller with 4 MB built-in flash, Wi-Fi 4, Bluetooth 5 LE, native USB-C and a ceramic chip antenna. Fits almost anywhere and sips power.",
+  "specs": [
+    ["Microcontroller", "ESP32-C3FH4 (32-bit RISC-V single-core)"],
+    ["Clock speed", "160 MHz"],
+    ["Flash memory", "4 MB embedded SPI Flash"],
+    ["SRAM", "400 KB"],
+    ["Wireless", "Wi-Fi 802.11 b/g/n (2.4 GHz) + Bluetooth 5 (LE)"],
+    ["Logic level", "3.3 V (not 5 V tolerant)"],
+    ["Pins", "16 pins (13 GPIO + 5V + 3V3 + GND)"],
+    ["Analog inputs", "4 channels (ADC1 GPIO0–GPIO3, 12-bit)"],
+    ["USB", "USB Type-C (native USB-CDC & USB-JTAG, no bridge chip)"],
+    ["On-board LED", "Blue LED on GPIO8 (active-low) + PWR LED"],
+    ["Size", "22.52 × 18.00 mm"]
+  ],
+  "compare": {
+    "mcu": "ESP32-C3 (RISC-V)",
+    "clock": "160 MHz",
+    "flash": "4 MB",
+    "ram": "400 KB",
+    "gpio": "13",
+    "analog": "4 (12-bit)",
+    "wireless": "Wi-Fi + BLE 5",
+    "logic": "3.3 V",
+    "price": "≈ $2–3"
+  },
+  "highlights": [
+    "Ultra-compact 22.5 × 18 mm footprint leaves huge room on mini breadboards or wearables",
+    "Native USB Serial/JTAG built into the chip — plug USB-C directly with zero CP2102/CH340 driver hassle",
+    "32-bit RISC-V core + Wi-Fi + BLE 5 LE for only a couple of dollars",
+    "Hardware BOOT (GPIO9) and RST switches squeezed onto the tiny board"
+  ],
+  "cautions": [
+    "Enable 'USB CDC On Boot' in Arduino IDE so Serial.print() works over the native USB-C port.",
+    "Strictly 3.3 V I/O — 5 V signals on any GPIO pin can damage the ESP32-C3.",
+    "The tiny ceramic chip antenna has shorter range than full-size WROOM PCB modules; keep metal away from the right end.",
+    "Blue LED on GPIO8 is active-low (digitalWrite(8, LOW) turns it on)."
+  ],
+  "uses": [
+    "Miniature BLE sensor beacon or battery telemetry node",
+    "Compact Wi-Fi smart switch inside tight enclosures",
+    "Wearable badge, macro pad or tiny desktop IoT widget",
+    "Low-cost ESP-NOW wireless remote controller"
+  ],
+  "parts": {
+    "mcu": { "name": "ESP32-C3FH4 SoC (QFN-32)", "text": "32-bit RISC-V 160 MHz microcontroller with 4 MB flash stacked inside the same tiny 5×5 mm package." },
+    "antenna": { "name": "2.4 GHz ceramic chip antenna", "text": "Surface-mount ceramic radiator for Wi-Fi and Bluetooth 5 LE kept clear of copper ground pour." },
+    "usb": { "name": "USB Type-C port", "text": "Supplies 5 V VBUS and connects straight to the chip’s native USB Serial/JTAG engine on GPIO18/19." },
+    "crystal": { "name": "40 MHz SMD crystal", "text": "High-accuracy crystal clocking both the RISC-V CPU PLL and the 2.4 GHz RF synthesizer." },
+    "reg3v3": { "name": "ME6211 3.3 V LDO", "text": "Low-dropout regulator converting 5 V USB/pin input into clean 3.3 V power." },
+    "btn_boot": { "name": "BOOT button (GPIO9)", "text": "Hold while tapping RST to force firmware download mode over USB." },
+    "btn_rst": { "name": "RST button", "text": "Hard-resets the ESP32-C3 immediately." },
+    "led_gpio8": { "name": "Blue LED (GPIO8)", "text": "Programmable blue status LED (active-low on GPIO8)." },
+    "led_pwr": { "name": "Red PWR LED", "text": "Glows when 3.3 V power is present." },
+    "hdr_top": { "name": "Top row (5V … GPIO0)", "text": "5V input, GND, 3V3 output plus analog-capable GPIO4, GPIO3, GPIO2, GPIO1 and GPIO0." },
+    "hdr_bottom": { "name": "Bottom row (GPIO5 … TX)", "text": "GPIO5–10 (including LED pin 8 and BOOT pin 9) plus UART RX (GPIO20) and TX (GPIO21)." }
+  },
+  "partOrder": ["mcu", "crystal", "antenna", "reg3v3", "led_gpio8", "led_pwr", "btn_boot", "btn_rst", "usb", "hdr_top", "hdr_bottom"],
+  "pinNotes": [
+    { "title": "Native USB Serial", "text": "No USB-UART bridge chip is needed; flash and monitor directly over USB-C (enable USB CDC On Boot)." },
+    { "title": "Default I²C & SPI", "text": "Common Arduino defaults map SDA = GPIO8, SCL = GPIO9; SPI = SCK(4), MISO(5), MOSI(6), SS(7)." },
+    { "title": "Strapping pins", "text": "GPIO2, GPIO8 and GPIO9 control boot mode at power-up — avoid pulling GPIO9 LOW unless flashing." }
+  ],
+  "code": {
+    "title": "First sketch: blink GPIO8 LED",
+    "lang": "cpp",
+    "src": "// ESP32-C3 SuperMini — onboard blue LED is active LOW on GPIO8\n#define LED_PIN 8\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_PIN, LOW);   // ON\n  delay(400);\n  digitalWrite(LED_PIN, HIGH);  // OFF\n  delay(400);\n}"
+  },
+  "quiz": [
+    { "q": "Find the ESP32-C3FH4 RISC-V microcontroller", "part": "mcu", "hint": "Square QFN chip in the middle of the board" },
+    { "q": "Where is the 2.4 GHz Wi-Fi/BLE antenna?", "part": "antenna", "hint": "Small cream/ceramic block on the right-hand keepout edge" },
+    { "q": "Which button pulls GPIO9 low for bootloader mode?", "part": "btn_boot", "hint": "One of the two tiny tactile switches near the center" },
+    { "q": "Find the programmable blue LED wired to GPIO8", "part": "led_gpio8", "hint": "Tiny SMD LED next to the switches" }
+  ],
+  "facts": [
+    "Unlike earlier Tensilica Xtensa ESP32 chips, the ESP32-C3 runs on an open-standard 32-bit RISC-V core.",
+    "Because ESP32-C3FH4 integrates 4 MB of flash inside the chip package itself, the SuperMini fits cleanly in just 22.5 × 18 mm."
+  ],
+  "assembly": {
+    "skip": ["passives"],
+    "order": ["mcu", "crystal", "reg3v3", "antenna", "led_gpio8", "led_pwr", "btn_boot", "btn_rst", "usb", "hdr_top", "hdr_bottom"],
+    "power": "led_pwr"
+  },
+  "lab": { "plug": "bread", "logic": 3.3, "glow": "#3b8cff" },
+  "pcb": {
+    "w": 22.52,
+    "h": 18.0,
+    "t": 1.6,
+    "r": 0.8,
+    "theme": "black",
+    "finish": "gold"
+  },
+  "keepouts": [
+    { "x": 20.6, "y": 9.0, "w": 3.8, "h": 9.0, "side": "top" },
+    { "x": 20.6, "y": 9.0, "w": 3.8, "h": 9.0, "side": "bottom" }
+  ],
+  "headers": [
+    {
+      "tag": "hdr_top",
+      "x0": 2.37,
+      "y0": 16.5,
+      "dx": 2.54,
+      "type": "maleDown",
+      "labelOffsetY": -1.45,
+      "labelSize": 0.62,
+      "labelRot": 90,
+      "labelAlign": "right",
+      "pins": [
+        ["5V", "5V", "5 V VBUS from USB-C or 5 V power input", "pwr"],
+        ["G", "GND", "ground", "gnd"],
+        ["3V3", "3V3", "3.3 V regulator output", "pwr"],
+        ["4", "GPIO4", "digital I/O · PWM · ADC1_CH4 · SPI SCK", "ana"],
+        ["3", "GPIO3", "digital I/O · PWM · ADC1_CH3", "ana"],
+        ["2", "GPIO2", "digital I/O · ADC1_CH2 · strapping pin", "ana"],
+        ["1", "GPIO1", "digital I/O · ADC1_CH1", "ana"],
+        ["0", "GPIO0", "digital I/O · ADC1_CH0", "ana"]
+      ]
+    },
+    {
+      "tag": "hdr_bottom",
+      "x0": 2.37,
+      "y0": 1.5,
+      "dx": 2.54,
+      "type": "maleDown",
+      "labelOffsetY": 1.45,
+      "labelSize": 0.62,
+      "labelRot": 90,
+      "labelAlign": "left",
+      "pins": [
+        ["5", "GPIO5", "digital I/O · PWM · ADC2_CH0 · SPI MISO", "dig"],
+        ["6", "GPIO6", "digital I/O · PWM · SPI MOSI", "dig"],
+        ["7", "GPIO7", "digital I/O · PWM · SPI SS", "dig"],
+        ["8", "GPIO8", "built-in blue LED (active LOW) · I2C SDA · strapping pin", "com"],
+        ["9", "GPIO9", "BOOT button · I2C SCL · strapping pin", "com"],
+        ["10", "GPIO10", "digital I/O · PWM", "dig"],
+        ["RX", "GPIO20 / RX", "UART0 RX", "com"],
+        ["TX", "GPIO21 / TX", "UART0 TX", "com"]
+      ]
+    }
+  ],
+  "components": [
+    { "fn": "usbC", "tag": "usb", "x": -0.5, "y": 9.0 },
+    { "fn": "qfn", "tag": "mcu", "x": 12.2, "y": 9.0, "body": 5.0, "pins": 8, "pitch": 0.5, "h": 0.75, "text": ["ESP32-C3", "FH4"] },
+    { "fn": "crystalSMD", "tag": "crystal", "x": 16.5, "y": 11.8, "size": [2.5, 2.0], "h": 0.65, "text": "40M" },
+    { "fn": "chipAntenna", "tag": "antenna", "x": 20.4, "y": 9.0, "rot": 90, "len": 3.2, "w": 1.6, "h": 1.1 },
+    { "fn": "sot23", "tag": "reg3v3", "x": 8.0, "y": 12.2, "n": 5, "text": "662K" },
+    { "fn": "button", "tag": "btn_boot", "x": 10.2, "y": 5.2, "type": "smd", "cap": "white" },
+    { "fn": "button", "tag": "btn_rst", "x": 15.2, "y": 5.2, "type": "smd", "cap": "white" },
+    { "fn": "led", "tag": "led_gpio8", "x": 8.2, "y": 6.4, "rot": 90, "color": "blue" },
+    { "fn": "led", "tag": "led_pwr", "x": 8.2, "y": 9.0, "rot": 90, "color": "red" }
+  ],
+  "passives": [
+    ["cap", 9.6, 12.6, 90],
+    ["cap", 15.8, 7.6, 0],
+    ["res", 18.4, 11.0, 90, { "text": "103" }]
+  ],
+  "traces": [
+    { "pts": [[12.2, 11.5], [12.2, 13.5], [4.91, 13.5], [4.91, 16.5]], "w": 0.2 },
+    { "pts": [[12.2, 6.5], [12.2, 4.5], [7.45, 4.5], [7.45, 1.5]], "w": 0.2 },
+    { "pts": [[14.8, 9.0], [19.2, 9.0]], "w": 0.3 }
+  ],
+  "texts": [
+    { "text": "ESP32-C3", "x": 13.0, "y": 13.4, "size": 0.85, "weight": 700 },
+    { "text": "BOOT", "x": 10.2, "y": 3.7, "size": 0.55, "weight": 700 },
+    { "text": "RST", "x": 15.2, "y": 3.7, "size": 0.55, "weight": 700 },
+    { "text": "ESP32-C3 SuperMini", "x": 11.5, "y": 9.0, "size": 0.85, "weight": 700, "side": "bottom", "rot": 180 }
+  ]
+}

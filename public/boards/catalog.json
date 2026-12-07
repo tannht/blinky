@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "boards": [
+    {
+      "id": "esp32c3",
+      "name": "ESP32-C3 SuperMini",
+      "maker": "Generic · Espressif ESP32-C3FH4",
+      "year": 2023,
+      "tagline": "Thumb-sized 160 MHz RISC-V Wi-Fi & BLE",
+      "level": "Beginner",
+      "accent": "#2563eb",
+      "file": "esp32c3.json",
+      "compare": {
+        "mcu": "ESP32-C3 (RISC-V)",
+        "clock": "160 MHz",
+        "flash": "4 MB",
+        "ram": "400 KB",
+        "gpio": "13",
+        "analog": "4 (12-bit)",
+        "wireless": "Wi-Fi + BLE 5",
+        "logic": "3.3 V",
+        "price": "≈ $2–3"
+      },
+      "lab": { "plug": "bread", "logic": 3.3, "glow": "#3b8cff" }
+    },
+    {
+      "id": "picow",
+      "name": "Raspberry Pi Pico W",
+      "maker": "Raspberry Pi",
+      "year": 2022,
+      "tagline": "Dual-core RP2040 with 2.4 GHz Wi-Fi",
+      "level": "Beginner",
+      "accent": "#16793a",
+      "file": "picow.json",
+      "compare": {
+        "mcu": "RP2040 + CYW43439",
+        "clock": "133 MHz",
+        "flash": "2 MB",
+        "ram": "264 KB",
+        "gpio": "26",
+        "analog": "3 (12-bit)",
+        "wireless": "Wi-Fi 4 + BLE 5.2",
+        "logic": "3.3 V",
+        "price": "≈ $6"
+      },
+      "lab": { "plug": "bread", "logic": 3.3, "glow": "#30e060", "strips": true }
+    }
+  ]
+}

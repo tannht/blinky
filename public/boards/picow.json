@@ -1,0 +1,244 @@
+{
+  "id": "picow",
+  "name": "Raspberry Pi Pico W",
+  "maker": "Raspberry Pi",
+  "year": 2022,
+  "tagline": "Dual-core RP2040 with 2.4 GHz Wi-Fi",
+  "level": "Beginner",
+  "accent": "#16793a",
+  "summary": "Takes everything loved about the $4 Raspberry Pi Pico — the dual-core 133 MHz RP2040 microcontroller, PIO state machines and USB drag-and-drop flashing — and adds an Infineon CYW43439 radio behind a metal shield plus an onboard PCB antenna for Wi-Fi 4 and Bluetooth 5.2.",
+  "specs": [
+    ["Microcontroller", "RP2040 (2 × ARM Cortex-M0+)"],
+    ["Wireless chip", "Infineon CYW43439 (Wi-Fi 802.11n + BLE 5.2)"],
+    ["Clock speed", "133 MHz"],
+    ["Flash memory", "2 MB QSPI Flash"],
+    ["RAM", "264 KB SRAM"],
+    ["Logic level", "3.3 V (not 5 V tolerant)"],
+    ["GPIO pins", "26 GPIO across 40 castellated edge pads"],
+    ["Analog inputs", "3 × 12-bit ADC (GP26, GP27, GP28)"],
+    ["On-board LED", "Green LED wired to CYW43439 WL_GPIO0"],
+    ["Programming", "MicroPython or C/C++ via UF2 USB mass-storage"],
+    ["Size", "51.0 × 21.0 mm"]
+  ],
+  "compare": {
+    "mcu": "RP2040 + CYW43439",
+    "clock": "133 MHz",
+    "flash": "2 MB",
+    "ram": "264 KB",
+    "gpio": "26",
+    "analog": "3 (12-bit)",
+    "wireless": "Wi-Fi 4 + BLE 5.2",
+    "logic": "3.3 V",
+    "price": "≈ $6"
+  },
+  "highlights": [
+    "Same 40-pin castellated footprint as Pico — drops straight into existing Pico boards and carriers",
+    "Programmable I/O (PIO) state machines emulate custom protocols in hardware without CPU load",
+    "Abracon/Proant-style onboard 2.4 GHz antenna keeps Wi-Fi signal crisp without external coax",
+    "Drag-and-drop UF2 flashing works on Windows, macOS and Linux with zero drivers"
+  ],
+  "cautions": [
+    "The onboard green LED is NOT on GP25 like the standard Pico — it is connected to the CYW43439 wireless chip (Pin('LED') in MicroPython).",
+    "Strict 3.3 V logic on all GPIOs; never wire 5 V directly to GP0–GP28.",
+    "The 3-pin SWD debug header sits in the middle between the RP2040 and the Wi-Fi shield on Pico W (unlike the end edge on Pico).",
+    "Avoid placing metal chassis plates directly over the antenna triangle at the right edge."
+  ],
+  "uses": [
+    "MicroPython Wi-Fi web server or MQTT sensor robot",
+    "Wireless telemetry station with PIO encoder counting",
+    "BLE game controller or phone-steered mini rover",
+    "Low-cost IoT dashboard controller"
+  ],
+  "parts": {
+    "mcu": { "name": "RP2040 microcontroller", "text": "Dual-core 133 MHz ARM Cortex-M0+ chip in a 7×7 mm QFN-56 package with 8 PIO state machines." },
+    "wifi": { "name": "CYW43439 wireless module", "text": "RF shield housing the Infineon 802.11n Wi-Fi + Bluetooth 5.2 chip and front-end matching network." },
+    "flash": { "name": "2 MB QSPI Flash", "text": "Stores your MicroPython filesystem or compiled C++ UF2 firmware." },
+    "usb": { "name": "Micro-USB port", "text": "Powers the board (5 V VBUS) and mounts as an RPI-RP2 flash drive when BOOTSEL is held." },
+    "bootsel": { "name": "BOOTSEL button", "text": "Hold while plugging in USB to enter UF2 drag-and-drop bootloader mode." },
+    "crystal": { "name": "12 MHz SMD crystal", "text": "Master clock reference feeding the RP2040 USB and system PLLs." },
+    "reg": { "name": "RT6150 buck-boost regulator", "text": "High-efficiency switcher supplying 3.3 V from 1.8–5.5 V VSYS input." },
+    "led": { "name": "Green status LED", "text": "Wired to WL_GPIO0 inside the CYW43439 wireless chip." },
+    "hdr_top": { "name": "Top pads (VBUS … GP16)", "text": "Pins 40 to 21: VBUS, VSYS, GND, 3V3_EN, 3V3(OUT), ADC inputs GP26–GP28 and SPI/I2C GPIOs." },
+    "hdr_bottom": { "name": "Bottom pads (GP0 … GP15)", "text": "Pins 1 to 20: digital I/O, UART, SPI, I2C and PWM pins." }
+  },
+  "partOrder": ["mcu", "flash", "crystal", "reg", "wifi", "led", "bootsel", "usb"],
+  "pinNotes": [
+    { "title": "Onboard LED difference", "text": "On Pico W, initialize Pin('LED', Pin.OUT) in MicroPython — GPIO25 now talks to the CYW43439 chip via SPI." },
+    { "title": "Flexible power (VSYS)", "text": "VSYS accepts anything from 1.8 V to 5.5 V (great for 2× or 3× AA batteries or a single Li-ion cell)." }
+  ],
+  "code": {
+    "title": "MicroPython: connect Wi-Fi & blink LED",
+    "lang": "python",
+    "src": "import network, time\nfrom machine import Pin\n\nled = Pin('LED', Pin.OUT)\nwlan = network.WLAN(network.STA_IF)\nwlan.active(True)\n\nwhile True:\n    led.toggle()\n    time.sleep(0.5)"
+  },
+  "quiz": [
+    { "q": "Find the shielded CYW43439 Wi-Fi & Bluetooth radio module", "part": "wifi", "hint": "Metal shield can near the right edge of the board" },
+    { "q": "Find the dual-core RP2040 microcontroller chip", "part": "mcu", "hint": "Black square QFN package in the middle-left" },
+    { "q": "Which button lets Pico W appear as a USB drive when held while plugging in?", "part": "bootsel", "hint": "White tactile switch labeled BOOTSEL near USB" },
+    { "q": "Where is the 2 MB QSPI Flash chip storing your firmware?", "part": "flash", "hint": "8-pin SOIC package close to the RP2040" }
+  ],
+  "facts": [
+    "Unlike Pico, Pico W swaps the 3-pin SWD debug pads into the center of the board so the right end stays clear for the 2.4 GHz onboard antenna.",
+    "The onboard green LED is driven by the CYW43439 wireless chip rather than an RP2040 pin directly."
+  ],
+  "assembly": {
+    "skip": ["hdr_top", "hdr_bottom", "passives"],
+    "order": ["mcu", "flash", "crystal", "reg", "led", "bootsel", "wifi", "usb"],
+    "power": "led"
+  },
+  "lab": { "plug": "bread", "logic": 3.3, "glow": "#30e060", "strips": true },
+  "pcb": {
+    "w": 51.0,
+    "h": 21.0,
+    "t": 1.0,
+    "r": 0.9,
+    "theme": { "pour": "#16793a", "base": "#0c5727", "trace": "#1e8d48", "silk": "#f3f3ec", "edge": "#b4ad84" },
+    "finish": "gold",
+    "holes": [
+      { "x": 2.0, "y": 4.8, "d": 2.1 },
+      { "x": 2.0, "y": 16.2, "d": 2.1 },
+      { "x": 49.0, "y": 4.8, "d": 2.1 },
+      { "x": 49.0, "y": 16.2, "d": 2.1 }
+    ]
+  },
+  "keepouts": [
+    { "x": 47.2, "y": 10.5, "w": 6.4, "h": 15.0, "side": "top" },
+    { "x": 47.2, "y": 10.5, "w": 6.4, "h": 15.0, "side": "bottom" }
+  ],
+  "headers": [
+    {
+      "tag": "hdr_bottom",
+      "render": false,
+      "x0": 1.37,
+      "y0": 1.61,
+      "dx": 2.54,
+      "labelOffsetY": 1.9,
+      "labelSize": 0.62,
+      "labelRot": 90,
+      "labelAlign": "left",
+      "pins": [
+        ["GP0", "GP0", "pin 1 · digital I/O · UART0 TX · I2C0 SDA", "dig"],
+        ["GP1", "GP1", "pin 2 · digital I/O · UART0 RX · I2C0 SCL", "dig"],
+        ["GND", "GND", "pin 3 · ground", "gnd"],
+        ["GP2", "GP2", "pin 4 · digital I/O · SPI0 SCK · I2C1 SDA", "dig"],
+        ["GP3", "GP3", "pin 5 · digital I/O · SPI0 TX · I2C1 SCL", "dig"],
+        ["GP4", "GP4", "pin 6 · digital I/O · UART1 TX · I2C0 SDA", "dig"],
+        ["GP5", "GP5", "pin 7 · digital I/O · UART1 RX · I2C0 SCL", "dig"],
+        ["GND", "GND", "pin 8 · ground", "gnd"],
+        ["GP6", "GP6", "pin 9 · digital I/O · SPI0 SCK · I2C1 SDA", "dig"],
+        ["GP7", "GP7", "pin 10 · digital I/O · SPI0 TX · I2C1 SCL", "dig"],
+        ["GP8", "GP8", "pin 11 · digital I/O · UART1 TX · I2C0 SDA", "dig"],
+        ["GP9", "GP9", "pin 12 · digital I/O · UART1 RX · I2C0 SCL", "dig"],
+        ["GND", "GND", "pin 13 · ground", "gnd"],
+        ["GP10", "GP10", "pin 14 · digital I/O · SPI1 SCK · I2C1 SDA", "dig"],
+        ["GP11", "GP11", "pin 15 · digital I/O · SPI1 TX · I2C1 SCL", "dig"],
+        ["GP12", "GP12", "pin 16 · digital I/O · SPI1 RX · I2C0 SDA", "dig"],
+        ["GP13", "GP13", "pin 17 · digital I/O · SPI1 CSn · I2C0 SCL", "dig"],
+        ["GND", "GND", "pin 18 · ground", "gnd"],
+        ["GP14", "GP14", "pin 19 · digital I/O · SPI1 SCK · I2C1 SDA", "dig"],
+        ["GP15", "GP15", "pin 20 · digital I/O · SPI1 TX · I2C1 SCL", "dig"]
+      ]
+    },
+    {
+      "tag": "hdr_top",
+      "render": false,
+      "x0": 1.37,
+      "y0": 19.39,
+      "dx": 2.54,
+      "labelOffsetY": -1.9,
+      "labelSize": 0.62,
+      "labelRot": 90,
+      "labelAlign": "right",
+      "pins": [
+        ["VBUS", "VBUS", "pin 40 · 5 V straight from Micro-USB", "pwr"],
+        ["VSYS", "VSYS", "pin 39 · main power input 1.8–5.5 V", "pwr"],
+        ["GND", "GND", "pin 38 · ground", "gnd"],
+        ["3V3_EN", "3V3_EN", "pin 37 · regulator enable (pull LOW to shut off 3.3 V)", "ctl"],
+        ["3V3", "3V3(OUT)", "pin 36 · 3.3 V output (up to ~300 mA)", "pwr"],
+        ["VREF", "ADC_VREF", "pin 35 · ADC reference voltage", "ana"],
+        ["GP28", "GP28", "pin 34 · analog input ADC2 or digital I/O", "ana"],
+        ["AGND", "AGND", "pin 33 · quiet analog ground", "gnd"],
+        ["GP27", "GP27", "pin 32 · analog input ADC1 · I2C1 SCL", "ana"],
+        ["GP26", "GP26", "pin 31 · analog input ADC0 · I2C1 SDA", "ana"],
+        ["RUN", "RUN", "pin 30 · reset (pull LOW to restart)", "ctl"],
+        ["GP22", "GP22", "pin 29 · digital I/O · PWM 3A", "dig"],
+        ["GND", "GND", "pin 28 · ground", "gnd"],
+        ["GP21", "GP21", "pin 27 · digital I/O · I2C0 SCL", "dig"],
+        ["GP20", "GP20", "pin 26 · digital I/O · I2C0 SDA", "dig"],
+        ["GP19", "GP19", "pin 25 · digital I/O · SPI0 TX · I2C1 SCL", "dig"],
+        ["GP18", "GP18", "pin 24 · digital I/O · SPI0 SCK · I2C1 SDA", "dig"],
+        ["GND", "GND", "pin 23 · ground", "gnd"],
+        ["GP17", "GP17", "pin 22 · digital I/O · SPI0 CSn · UART0 RX", "dig"],
+        ["GP16", "GP16", "pin 21 · digital I/O · SPI0 RX · UART0 TX", "dig"]
+      ]
+    }
+  ],
+  "components": [
+    { "fn": "usbMicro", "tag": "usb", "x": -1.3, "y": 10.5 },
+    { "fn": "qfn", "tag": "mcu", "x": 20.8, "y": 10.5, "rot": 45, "body": 7.0, "pins": 14, "pitch": 0.4, "h": 0.85, "text": ["RP2-B2", "RP2040"] },
+    { "fn": "soic", "tag": "flash", "x": 11.4, "y": 14.5, "rot": 90, "n": 8, "pitch": 1.27, "bodyW": 3.9, "bodyL": 4.9, "span": 6.0, "h": 1.4, "text": ["W25Q16"] },
+    { "fn": "crystalSMD", "tag": "crystal", "x": 13.5, "y": 6.8, "size": [3.2, 2.5], "h": 0.75, "text": "12M" },
+    { "fn": "button", "tag": "bootsel", "x": 11.0, "y": 10.5, "type": "smd", "cap": "white" },
+    { "fn": "sot23", "tag": "reg", "x": 6.5, "y": 14.8, "n": 5, "text": "RT61" },
+    { "fn": "led", "tag": "led", "x": 6.6, "y": 6.8, "rot": 90, "color": "green" },
+    { "fn": "shieldCan", "tag": "wifi", "x": 38.6, "y": 10.5, "w": 11.0, "l": 11.2, "h": 1.5, "text": ["CYW43439", "WIFI+BLE"] }
+  ],
+  "passives": [
+    ["inductor", 6.8, 11.4, 90, { "size": [2.5, 2.0], "h": 1.0, "text": "3R3" }],
+    ["cap", 16.0, 14.8, 0],
+    ["cap", 26.2, 10.5, 90],
+    ["res", 8.6, 6.8, 90, { "text": "471" }]
+  ],
+  "pads": [
+    { "x": 1.37, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 3.91, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 6.45, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 8.99, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 11.53, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 14.07, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 16.61, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 19.15, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 21.69, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 24.23, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 26.77, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 29.31, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 31.85, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 34.39, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 36.93, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 39.47, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 42.01, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 44.55, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 47.09, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 49.63, "y": 1.61, "w": 1.6, "h": 3.2 },
+    { "x": 1.37, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 3.91, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 6.45, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 8.99, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 11.53, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 14.07, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 16.61, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 19.15, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 21.69, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 24.23, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 26.77, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 29.31, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 31.85, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 34.39, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 36.93, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 39.47, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 42.01, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 44.55, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 47.09, "y": 19.39, "w": 1.6, "h": 3.2 },
+    { "x": 49.63, "y": 19.39, "w": 1.6, "h": 3.2 }
+  ],
+  "traces": [
+    { "pts": [[24.5, 10.5], [32.8, 10.5]], "w": 0.25 },
+    { "pts": [[44.2, 10.5], [47.2, 10.5], [48.2, 13.0], [49.4, 7.5]], "w": 0.45 },
+    { "pts": [[14.5, 14.5], [17.8, 13.2]], "w": 0.2 }
+  ],
+  "texts": [
+    { "text": "BOOTSEL", "x": 11.0, "y": 13.0, "size": 0.68, "weight": 700 },
+    { "text": "Pico W", "x": 28.0, "y": 14.5, "size": 1.15, "weight": 700 },
+    { "text": "Raspberry Pi Pico W (c) 2022", "x": 25.5, "y": 10.5, "size": 0.9, "weight": 700, "side": "bottom", "rot": 180 }
+  ]
+}
