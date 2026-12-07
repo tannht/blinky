@@ -19,10 +19,10 @@ const DOCS = {
         ['Google sign-in and Drive (optional)', `<ul>
           <li>If you press <b>Sign in</b> or <b>Save to Drive</b>, Google asks you to sign in and grant: your basic profile (name, email address and photo) and <code>https://www.googleapis.com/auth/drive.file</code>. The Drive permission lets Blinky create and open only the files Blinky made. Blinky cannot see, open or change any other file in your Drive.</li>
           <li>Your name, email and photo are only shown in the top bar of the page so you know which account is signed in. They are kept only in your browser (see above) and are never sent to us or to analytics.</li>
-          <li>Blinky saves one file, <b>Blinky workbench.json</b>, in your own Google Drive. It contains the parts on your bench, their positions, the wires and pin settings. Nothing else.</li>
+          <li>Each workbench you save is one file named <b>Blinky - &lt;your title&gt;.json</b> in your own Google Drive. It contains the title, the parts on your bench, their positions, the wires and pin settings. Nothing else.</li>
           <li>Your browser talks to Google directly. The file and your Google access token never pass through our servers. The token expires after about one hour.</li>
           <li>Blinky's use and transfer of information received from Google APIs adheres to the ${GDATA}, including the Limited Use requirements. We do not use this data for advertising, sell it, or let humans read it.</li>
-          <li>To stop: choose <b>Sign out</b>, or revoke Blinky at ${PERMS}. To delete the saved file, delete <b>Blinky workbench.json</b> in Google Drive.</li></ul>`],
+          <li>To stop: choose <b>Sign out</b>, or revoke Blinky at ${PERMS}. To delete saves, use <b>Delete</b> in Saved workbenches, or delete the <b>Blinky - …</b> files in Google Drive.</li></ul>`],
         ['What our hosting sees', `<p>The site is served by Cloudflare. Like any web host, Cloudflare processes technical data such as your IP address and browser type to deliver the page and protect it from abuse.</p>`],
         ['Children', `<p>Blinky is made for students and makers and does not ask anyone for personal information. Children under 13 should use Save to Drive (which needs a Google account) only with a parent or teacher.</p>`],
         ['Changes and contact', `<p>We will update this page if anything changes; the date above shows the latest version. Questions: ${MAIL}.</p>`],
@@ -40,10 +40,10 @@ const DOCS = {
         ['Đăng nhập Google và Drive (không bắt buộc)', `<ul>
           <li>Khi bạn bấm <b>Đăng nhập</b> hoặc <b>Lưu vào Drive</b>, Google sẽ yêu cầu bạn đăng nhập và cấp quyền: thông tin hồ sơ cơ bản (tên, địa chỉ email và ảnh đại diện) và <code>https://www.googleapis.com/auth/drive.file</code>. Quyền Drive chỉ cho Blinky tạo và mở những file do Blinky tạo ra. Blinky không thể xem, mở hay sửa bất kỳ file nào khác trong Drive của bạn.</li>
           <li>Tên, email và ảnh đại diện chỉ được hiển thị trên thanh trên cùng của trang để bạn biết tài khoản nào đang đăng nhập. Chúng chỉ được giữ trong trình duyệt của bạn (xem ở trên) và không bao giờ được gửi cho chúng tôi hoặc công cụ thống kê.</li>
-          <li>Blinky lưu một file <b>Blinky workbench.json</b> trong Google Drive của chính bạn. File chứa các linh kiện trên bàn mạch, vị trí, dây nối và cài đặt chân. Không có gì khác.</li>
+          <li>Mỗi bàn mạch bạn lưu là một file tên <b>Blinky - &lt;tên bạn đặt&gt;.json</b> trong Google Drive của chính bạn. File chứa tên bài, các linh kiện trên bàn mạch, vị trí, dây nối và cài đặt chân. Không có gì khác.</li>
           <li>Trình duyệt của bạn làm việc trực tiếp với Google. File và mã truy cập Google không bao giờ đi qua máy chủ của chúng tôi. Mã truy cập hết hạn sau khoảng một giờ.</li>
           <li>Việc Blinky sử dụng và chuyển giao thông tin nhận từ Google API tuân thủ ${GDATA}, bao gồm các yêu cầu Limited Use. Chúng tôi không dùng dữ liệu này cho quảng cáo, không bán và không để người đọc.</li>
-          <li>Để ngừng: chọn <b>Đăng xuất</b>, hoặc thu hồi quyền của Blinky tại ${PERMS}. Để xoá file đã lưu: xoá <b>Blinky workbench.json</b> trong Google Drive.</li></ul>`],
+          <li>Để ngừng: chọn <b>Đăng xuất</b>, hoặc thu hồi quyền của Blinky tại ${PERMS}. Để xoá bài đã lưu: bấm <b>Xoá</b> trong Bài đã lưu, hoặc xoá các file <b>Blinky - …</b> trong Google Drive.</li></ul>`],
         ['Bên lưu trữ trang thấy gì', `<p>Trang được phân phối qua Cloudflare. Như mọi dịch vụ lưu trữ web, Cloudflare xử lý dữ liệu kỹ thuật như địa chỉ IP và loại trình duyệt để hiển thị trang và chống lạm dụng.</p>`],
         ['Trẻ em', `<p>Blinky dành cho học sinh, sinh viên và người làm maker, và không hỏi ai thông tin cá nhân. Trẻ dưới 13 tuổi chỉ nên dùng Lưu vào Drive (cần tài khoản Google) khi có phụ huynh hoặc giáo viên.</p>`],
         ['Thay đổi và liên hệ', `<p>Chúng tôi sẽ cập nhật trang này khi có thay đổi; ngày ở trên là phiên bản mới nhất. Câu hỏi xin gửi về ${MAIL}.</p>`],

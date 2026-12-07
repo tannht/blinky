@@ -89,25 +89,39 @@ async function api(path, init = {}) {
   return res;
 }
 
-async function findFileId() {
-  const q = encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
-  const r = await api(`/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&pageSize=1&fields=files(id)`);
-  return (await r.json()).files?.[0]?.id || null;
-}
-
-export async function driveSave(data) {
-  const body = JSON.stringify(data);
-  const id = await findFileId();
-  if (id) return api(`/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
+const LEGACY_NAME = 'Blinky workbench.json';   // the single file saved before named saves existed
+const enc = new TextEncoder();
+// appProperties: key + value must fit in 124 bytes (UTF-8), so trim titles by bytes, not characters.
+const fit = (str, bytes) => { let out = ''; for (const ch of String(str)) { if (enc.encode(out + ch).length > bytes) break; out += ch; } return out; };
+const meta = (title, info) => ({
+  name: `Blinky - ${title}.json`, mimeType: 'application/json',
+  appProperties: { blinky: '1', title: fit(title, 110), mission: fit(info.mission || '', 100), parts: String(info.parts || 0), wires: String(info.wires || 0) },
+});
+const multipart = (metadata, data) => {
   const form = new FormData();
-  form.append('metadata', new Blob([JSON.stringify({ name: FILE_NAME, mimeType: 'application/json' })], { type: 'application/json' }));
-  form.append('file', new Blob([body], { type: 'application/json' }));
-  return api('/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: form });
+  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  form.append('file', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  return form;
+};
+
+/** Saved workbenches, newest first: [{ id, title, modified, mission, parts, wires }]. */
+export async function listSaves() {
+  const q = encodeURIComponent(`(appProperties has { key='blinky' and value='1' } or name='${LEGACY_NAME}') and trashed=false`);
+  const r = await api(`/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&pageSize=100&fields=files(id,name,modifiedTime,appProperties)`);
+  return ((await r.json()).files || []).map((f) => {
+    const p = f.appProperties || {};
+    return { id: f.id, title: p.title || f.name.replace(/^Blinky - |\.json$/g, ''), modified: f.modifiedTime, legacy: !p.blinky, mission: p.mission || '', parts: Number(p.parts) || 0, wires: Number(p.wires) || 0 };
+  });
 }
 
-/** Returns the parsed file, or null when the user has not saved yet. */
-export async function driveLoad() {
-  const id = await findFileId();
-  if (!id) return null;
-  return (await api(`/drive/v3/files/${id}?alt=media`)).json();
+export async function createSave(title, data, info) {
+  const r = await api('/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: multipart(meta(title, info), data) });
+  return (await r.json()).id;
 }
+
+export const updateSave = (id, title, data, info) =>
+  api(`/upload/drive/v3/files/${encodeURIComponent(id)}?uploadType=multipart&fields=id`, { method: 'PATCH', body: multipart(meta(title, info), data) });
+
+export const loadSave = async (id) => (await api(`/drive/v3/files/${encodeURIComponent(id)}?alt=media`)).json();
+
+export const deleteSave = (id) => api(`/drive/v3/files/${encodeURIComponent(id)}`, { method: 'DELETE' });

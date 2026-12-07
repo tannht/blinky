@@ -5,8 +5,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { studioEnv } from '../core/viewer.js';
 import { glowSprite } from '../core/builder.js';
 import { hydrateBoardDef } from '../core/boardSchema.js';
-import { t as tr, localize } from '../i18n.js';
-import { driveEnabled, preloadDrive, driveSave, driveLoad } from './drive.js';
+import { t as tr, localize, getLang } from '../i18n.js';
+import { driveEnabled, preloadDrive, listSaves, createSave, updateSave, loadSave, deleteSave } from './drive.js';
 
 const MODULE_LOADERS = {
   led: () => import('./modules/led.js'),
@@ -158,7 +158,7 @@ class Lab {
       <button class="lab-btn lab-ico" data-lab="reset" title="${tr('Reset workbench')}" aria-label="${tr('Reset workbench')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Reset')}</span></button>
       ${driveEnabled() ? `<span class="lab-sep" aria-hidden="true"></span>
       <button class="lab-btn lab-ico lab-icon-only" data-lab="drive-save" data-tip="${tr('Save to Drive')}" aria-label="${tr('Save this workbench to your Google Drive')}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5a3 3 0 0 1-.4-5.97 4.5 4.5 0 0 1 8.65-1.2A3.3 3.3 0 0 1 12 12.5"/><path d="M8 14V8.5M5.8 10.6 8 8.4l2.2 2.2"/></svg></button>
-      <button class="lab-btn lab-ico lab-icon-only" data-lab="drive-load" data-tip="${tr('Open from Drive')}" aria-label="${tr('Open the workbench saved in your Google Drive')}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5a3 3 0 0 1-.4-5.97 4.5 4.5 0 0 1 8.65-1.2A3.3 3.3 0 0 1 12 12.5"/><path d="M8 8.4v5.5M5.8 11.8 8 14l2.2-2.2"/></svg></button>` : ''}
+      <button class="lab-btn lab-ico lab-icon-only" data-lab="drive-load" data-tip="${tr('Saved workbenches')}" aria-label="${tr('Saved workbenches')}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5a3 3 0 0 1-.4-5.97 4.5 4.5 0 0 1 8.65-1.2A3.3 3.3 0 0 1 12 12.5"/><path d="M8 8.4v5.5M5.8 11.8 8 14l2.2-2.2"/></svg></button>` : ''}
       <span class="lab-sep" aria-hidden="true"></span>
       <button class="lab-btn" data-lab="view">${tr('Top view')}</button>
       <button class="lab-btn" data-lab="sound" aria-pressed="true">${tr('Sound on')}</button>
@@ -195,7 +195,10 @@ class Lab {
       else if (a === 'redo') this.redo();
       else if (a === 'reset') this.resetBench();
       else if (a === 'drive-save') this._driveSave();
-      else if (a === 'drive-load') this._driveLoad();
+      else if (a === 'drive-load') this._showSaves();
+      else if (a === 'save-open') this._driveOpen(v);
+      else if (a === 'save-over') this._driveOverwrite(v);
+      else if (a === 'save-del') this._driveDelete(v);
       else if (a === 'view') { this.topView = !this.topView; this.el.view.textContent = this.topView ? tr('3D view') : tr('Top view'); this._frameAll(true); }
       else if (a === 'sound') { this.sound = !this.sound; b.textContent = this.sound ? tr('Sound on') : tr('Sound off'); b.setAttribute('aria-pressed', this.sound); if (!this.sound) this._silence(); }
       else if (a === 'full') this._toggleFull();
@@ -743,31 +746,99 @@ class Lab {
     emit({ k: 'lab', l: 'redo' });
     this._hint(tr('Redid change.'));
   }
-  // ───────────────────────── Google Drive (one file per user, see drive.js) ─────────────────────────
-  // Both handlers must reach driveSave/driveLoad before any await: the sign-in popup needs the click gesture.
-  async _driveSave() {
-    const data = { app: 'blinky', v: 1, mode: this.mode, missionId: this.mission?.id || null, snap: this._snapshot() };
+  // ───────────────────────── Google Drive: named saves, one file each (see drive.js) ─────────────────────────
+  // Every handler reaches a drive.js call before its first await: the sign-in popup needs the click gesture.
+  _saveData() { return { app: 'blinky', v: 1, mode: this.mode, missionId: this.mission?.id || null, snap: this._snapshot() }; }
+  _saveInfo() { return { mission: this.mission?.title || '', parts: this.items.length, wires: this.wires.length }; }
+  _when(iso) { try { return new Date(iso).toLocaleString(getLang() === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } }
+  _defaultTitle() { return `${this.mission ? this.mission.title : tr('Free build')} · ${this._when(new Date().toISOString())}`; }
+  _titleSave() {   // name of the save this bench is linked to, next to the mode title
+    this.el.title.querySelector('.lab-saved')?.remove();
+    if (this.driveFile) this.el.title.insertAdjacentHTML('beforeend', ` <span class="lab-saved">· ${esc(this.driveFile.title)}</span>`);
+  }
+  async _driveSave() {   // toolbar: overwrite the save this bench came from, otherwise ask for a name
+    if (!this.driveFile) return this._showSaves(true);
+    const f = this.driveFile;
     clearTimeout(this._flashT); this._hint(tr('Saving to your Google Drive…'));
-    try { await driveSave(data); this._flash(tr('Saved to your Google Drive.')); emit({ k: 'lab', l: 'drive-save' }); }
+    try { await updateSave(f.id, f.title, this._saveData(), this._saveInfo()); this._flash(tr('Saved “{name}” to your Google Drive.', { name: f.title })); emit({ k: 'lab', l: 'drive-save' }); }
     catch (e) { this._flash(this._driveError(e), true); }
   }
-  async _driveLoad() {
+  _showSaves(naming = false) {
+    const o = this.el.overlay; o.hidden = false;
+    o.innerHTML = `<div class="lab-sheet lab-saves"><header><h3>${tr('Saved workbenches')}</h3><button class="lab-btn" data-lab="close-overlay">${tr('Close')}</button></header>
+      <form class="lab-savenew"><input class="lab-input" maxlength="60" value="${esc(this.driveFile?.title || this._defaultTitle())}" aria-label="${tr('Name for this workbench')}"><button class="lab-btn lab-primary" type="submit">${tr('Save as new')}</button></form>
+      <p class="lab-savestatus" role="status"></p>
+      <div class="lab-savelist"><p class="lab-muted">${tr('Loading your saved workbenches…')}</p></div></div>`;
+    const form = o.querySelector('.lab-savenew'), input = form.querySelector('input');
+    form.addEventListener('submit', (e) => { e.preventDefault(); this._saveNew(input.value); });
+    if (naming) { input.focus(); input.select(); }
+    return this._renderSaves();
+  }
+  _savesStatus(text) { const p = this.el.overlay.querySelector('.lab-savestatus'); if (p) p.textContent = text; }
+  async _renderSaves() {
+    const box = this.el.overlay.querySelector('.lab-savelist'); if (!box) return;
+    let list;
+    try { list = await listSaves(); } catch (e) { box.innerHTML = `<p class="lab-muted">${esc(this._driveError(e))}</p>`; return; }
+    this._saves = list;
+    if (!box.isConnected) return;
+    box.innerHTML = !list.length ? `<p class="lab-muted">${tr('No saved workbenches yet. Name this one above and press Save as new.')}</p>` :
+      `<ul class="lab-savelist-ul">${list.map((f) => {
+        const info = f.legacy ? this._when(f.modified) : [f.mission || tr('Free build'), tr('{n} parts', { n: f.parts }), tr('{n} wires', { n: f.wires }), this._when(f.modified)].join(' · ');
+        const id = esc(f.id), name = esc(f.title);
+        return `<li${f.id === this.driveFile?.id ? ' class="on" aria-current="true"' : ''}><div><b>${name}</b><small>${esc(info)}</small></div><span>
+          <button class="lab-btn lab-primary" data-lab="save-open" data-v="${id}">${tr('Open')}</button>
+          <button class="lab-btn" data-lab="save-over" data-v="${id}" aria-label="${tr('Overwrite')} ${name}">${tr('Overwrite')}</button>
+          <button class="lab-btn lab-danger" data-lab="save-del" data-v="${id}" aria-label="${tr('Delete')} ${name}">${tr('Delete')}</button></span></li>`;
+      }).join('')}</ul>`;
+  }
+  async _saveNew(raw) {
+    const title = String(raw || '').trim().slice(0, 60) || this._defaultTitle();
+    this._savesStatus(tr('Saving to your Google Drive…'));
+    try {
+      const id = await createSave(title, this._saveData(), this._saveInfo());
+      this.driveFile = { id, title }; this._titleSave(); this._hideOverlay();
+      this._flash(tr('Saved “{name}” to your Google Drive.', { name: title })); emit({ k: 'lab', l: 'drive-save' });
+    } catch (e) { this._savesStatus(this._driveError(e)); }
+  }
+  async _driveOverwrite(id) {
+    const f = this._saves?.find((x) => x.id === id); if (!f) return;
+    if (!confirm(tr('Replace “{name}” with the workbench on screen?', { name: f.title }))) return;
+    this._savesStatus(tr('Saving to your Google Drive…'));
+    try {
+      await updateSave(id, f.title, this._saveData(), this._saveInfo());
+      this.driveFile = { id, title: f.title }; this._titleSave(); this._hideOverlay();
+      this._flash(tr('Saved “{name}” to your Google Drive.', { name: f.title })); emit({ k: 'lab', l: 'drive-save' });
+    } catch (e) { this._savesStatus(this._driveError(e)); }
+  }
+  async _driveDelete(id) {
+    const f = this._saves?.find((x) => x.id === id); if (!f) return;
+    if (!confirm(tr('Delete “{name}” from your Google Drive?', { name: f.title }))) return;
+    this._savesStatus(tr('Deleting…'));
+    try {
+      await deleteSave(id);
+      if (this.driveFile?.id === id) { this.driveFile = null; this._titleSave(); }
+      this._savesStatus(tr('Deleted “{name}”.', { name: f.title }));
+      await this._renderSaves();
+    } catch (e) { this._savesStatus(this._driveError(e)); }
+  }
+  async _driveOpen(id) {
+    const f = this._saves?.find((x) => x.id === id); if (!f) return;
     let data;
-    clearTimeout(this._flashT); this._hint(tr('Opening from your Google Drive…'));
-    try { data = await driveLoad(); } catch (e) { return this._flash(this._driveError(e), true); }
-    if (!data) return this._flash(tr('Nothing saved in your Google Drive yet. Use Save to Drive first.'), true);
+    this._savesStatus(tr('Opening from your Google Drive…'));
+    try { data = await loadSave(id); } catch (e) { return this._savesStatus(this._driveError(e)); }
     const snap = cleanSave(data, (t) => this._def(t));
-    if (!snap) return this._flash(tr('The saved workbench could not be read.'), true);
-    for (const s of snap.items) { const d = this._def(s.type); if (d?._remote && !d._hydrated) { try { await hydrateBoardDef(d); } catch { return this._flash(tr('Could not reach Google Drive. Try again.'), true); } } }
+    if (!snap) return this._savesStatus(tr('The saved workbench could not be read.'));
+    for (const s of snap.items) { const d = this._def(s.type); if (d?._remote && !d._hydrated) { try { await hydrateBoardDef(d); } catch { return this._savesStatus(tr('Could not reach Google Drive. Try again.')); } } }
     const m = data.missionId ? this.missions.find(x => x.id === data.missionId) : null;
     const same = m ? this.mission === m : this.mode === 'free';
     const prev = same ? this._snapshot() : null;
     if (!same) { if (m) this.loadMission(m); else this.freeBuild(); }
     this._restore(snap);
     if (prev) { this.undoStack.push(prev); this.redoStack = []; }   // opening is undoable within the same mode
+    this.driveFile = { id, title: f.title }; this._titleSave(); this._hideOverlay();
     this._bar(); this._frameAll(true);
     emit({ k: 'lab', l: 'drive-load' });
-    this._flash(tr('Opened your saved workbench.'));
+    this._flash(tr('Opened “{name}”.', { name: f.title }));
   }
   _driveError(e) {
     const c = e?.message;
@@ -803,13 +874,13 @@ class Lab {
 
   // ───────────────────────── modes ─────────────────────────
   freeBuild() {
-    this.stop(); this.clearBench(); this.mode = 'free'; this.mission = null; this.tab = 'steps';
+    this.stop(); this.clearBench(); this.mode = 'free'; this.mission = null; this.tab = 'steps'; this.driveFile = null;
     this.el.title.textContent = tr('Free build'); emit({ k: 'lab', l: 'free' });
     this._changed({ history: false }); this._resetHistory(); this._bar(); this._frameAll(false); this._hint(tr('Pick boards and parts on the left, then click a pin to start a wire.'));
   }
   loadMission(m) {
     if (!m) return this.freeBuild();
-    this.stop(); this.clearBench(); this.mode = 'mission'; this.mission = m; this.tab = 'steps'; this.wiredSent = false; emit({ k: 'mission', l: m.id, i: 0 });
+    this.stop(); this.clearBench(); this.mode = 'mission'; this.mission = m; this.tab = 'steps'; this.wiredSent = false; this.driveFile = null; emit({ k: 'mission', l: m.id, i: 0 });
     this.el.title.innerHTML = `<b>${esc(m.title)}</b> <span>${esc(tr(m.level || ''))}${m.minutes ? ' · ' + m.minutes + ' ' + tr('min') : ''}</span>`;
     for (const p of m.parts) this.addItem(p.type, p);
     this._changed({ history: false }); this._resetHistory(); this._bar(); this._frameAll(false); this._hint(tr('Click a glowing pin, then the pin it should connect to.'));
