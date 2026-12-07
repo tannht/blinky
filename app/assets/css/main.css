@@ -140,15 +140,17 @@ a { color: inherit; }
 .nav a:hover, .nav a.is-active { color: var(--ink); }
 .nav__short { display: none; }
 .nav a.is-active::after, .nav a:hover::after { transform: scaleX(1); }
-.theme-btn {
+.theme-btn, .lang-switch {
   display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
   border: 1px solid var(--rule); background: rgba(255, 255, 255, 0.05); color: var(--ink-2);
   transition: background-color .16s, border-color .16s, color .16s;
 }
-.theme-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(210, 224, 240, 0.35); color: var(--ink); }
+.nav .lang-switch { width: auto; padding: 0 9px; font-size: 12px; font-weight: 600; letter-spacing: .04em; line-height: 1; color: var(--ink-2); }
+.nav .lang-switch::after { content: none; }
+.theme-btn:hover, .lang-switch:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(210, 224, 240, 0.35); color: var(--ink); }
 .theme-btn .ico { width: 16px; height: 16px; }
 .theme-btn__moon { display: none; }
-:root[data-theme="light"] .theme-btn { background: rgba(15, 23, 42, 0.04); }
+:root[data-theme="light"] .theme-btn, :root[data-theme="light"] .lang-switch { background: rgba(15, 23, 42, 0.04); }
 :root[data-theme="light"] .theme-btn:hover { background: rgba(15, 23, 42, 0.08); border-color: rgba(15, 23, 42, 0.28); }
 :root[data-theme="light"] .theme-btn__sun { display: none; }
 :root[data-theme="light"] .theme-btn__moon { display: block; }

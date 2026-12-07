@@ -9,6 +9,7 @@
 // exactly on stop(). Everything created here lives in one `fx` group and is disposed on stop().
 import * as THREE from 'three';
 import { Builder, M, colorMat, glowSprite, rrShape } from './builder.js';
+import { t as tr } from '../i18n.js';
 
 // ───────────────────────── per-board kit tables ─────────────────────────
 // skip  — tags (or 'tag:objectName') that are not loose components: they stay soldered on the board
@@ -361,7 +362,7 @@ export class Assembly {
     const rank = (ph) => { const k = order.indexOf(ph.id); return k < 0 ? 1000 + ph.lbox.max.y : k; };
     this.pieces = this.phys.slice().sort((a, b) => rank(a) - rank(b) || a.i - b.i).map((ph) => {
       const info = def.parts?.[ph.id] || {}, base = info.name || ph.id, n = (seen[ph.id] = (seen[ph.id] || 0) + 1);
-      const label = names[ph.id]?.[ph.i] || (count[ph.id] > 1 ? `${base} (${n} of ${count[ph.id]})` : base);
+      const label = tr(names[ph.id]?.[ph.i]) || (count[ph.id] > 1 ? tr('{base} ({n} of {total})', { base, n, total: count[ph.id] }) : base);
       const sz = ph.lbox.getSize(_a), ctr = ph.lbox.getCenter(_b);
       const off = new THREE.Vector3(ctr.x, 0, ctr.z).applyQuaternion(ph.quat);
       const ax = _c.copy(XAX).applyQuaternion(ph.quat);
@@ -778,11 +779,11 @@ export class Assembly {
       this._place(target); return;
     }
     if (this.gpOk && this._onTray(this.gp, 3) && !this._onBoard(p, 2)) { this._return(c); return; }
-    if (!this._onBoard(p, 8)) { if (!dragged) this._toast('Carry it over the board and click its footprint.'); return; }
+    if (!this._onBoard(p, 8)) { if (!dragged) this._toast(tr('Carry it over the board and click its footprint.')); return; }
     let other = null; best = Infinity;
     for (const q of this.pieces) if (q !== c && q.state === 'tray') { const d = this._inFoot(q.home, p, 0.8); if (d < best) { best = d; other = q; } }
     this.misses++; c.shake = 0.4;
-    this._toast(other ? `Not there — that spot is for the ${other.label}.` : this.challenge ? `Not there — the ${c.label} goes somewhere else. Try Hint.` : 'Not quite — aim for the pulsing outline.', true);
+    this._toast(other ? tr('Not there — that spot is for the {part}.', { part: other.label }) : this.challenge ? tr('Not there — the {part} goes somewhere else. Try Hint.', { part: c.label }) : tr('Not quite — aim for the pulsing outline.'), true);
   }
   _place(piece) {
     const ph = piece.ph, h = piece.home;
@@ -851,11 +852,11 @@ export class Assembly {
     const card = () => {
       if (!this._active || this.phase !== 'done') return;
       const u = this.ui;
-      u.doneTitle.textContent = `Board assembled · ${mmss(this.seconds)}`;
-      const n = this.pieces.length, bits = [`${n} part${n === 1 ? '' : 's'} placed and soldered`];
-      if (this.hints) bits.push(`${this.hints} hint${this.hints === 1 ? '' : 's'}`);
-      if (this.misses) bits.push(`${this.misses} misplaced drop${this.misses === 1 ? '' : 's'}`);
-      u.doneText.textContent = bits.join(' · ') + '. Power is on — the LED is lit.';
+      u.doneTitle.textContent = tr('Board assembled · {time}', { time: mmss(this.seconds) });
+      const n = this.pieces.length, bits = [n === 1 ? tr('{n} part placed and soldered', { n }) : tr('{n} parts placed and soldered', { n })];
+      if (this.hints) bits.push(this.hints === 1 ? tr('{n} hint', { n: 1 }) : tr('{n} hints', { n: this.hints }));
+      if (this.misses) bits.push(this.misses === 1 ? tr('{n} misplaced drop', { n: 1 }) : tr('{n} misplaced drops', { n: this.misses }));
+      u.doneText.textContent = bits.join(' · ') + tr('. Power is on — the LED is lit.');
       u.done.hidden = false; u.root.classList.add('asm-finished'); this._resized();
       this._emit('done', { seconds: this.seconds, hints: this.hints, misses: this.misses });
     };
@@ -1045,33 +1046,33 @@ export class Assembly {
   _buildUi() {
     const root = document.createElement('div'); root.className = 'asm-root';
     root.innerHTML = `
-<aside class="asm-panel" aria-label="Assembly mode">
+<aside class="asm-panel" aria-label="${tr('Assembly mode')}">
   <header class="asm-head">
-    <div class="asm-head-t"><span class="asm-eyebrow">Assembly kit</span><h2 class="asm-title"></h2></div>
-    <button type="button" class="asm-x" data-act="exit" aria-label="Exit assembly mode" title="Exit"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <div class="asm-head-t"><span class="asm-eyebrow">${tr('Assembly kit')}</span><h2 class="asm-title"></h2></div>
+    <button type="button" class="asm-x" data-act="exit" aria-label="${tr('Exit assembly mode')}" title="${tr('Exit')}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </header>
   <div class="asm-prog">
     <div class="asm-bar" role="progressbar" aria-valuemin="0"><b></b><i></i></div>
-    <div class="asm-prog-row"><span class="asm-count"></span><span class="asm-timer" title="Elapsed time">0:00</span></div>
+    <div class="asm-prog-row"><span class="asm-count"></span><span class="asm-timer" title="${tr('Elapsed time')}">0:00</span></div>
   </div>
   <div class="asm-step"><span class="asm-eyebrow asm-step-n"></span><p class="asm-instr" aria-live="polite"></p></div>
-  <div class="asm-about" hidden><span class="asm-eyebrow">What this part does</span><h3></h3><p></p></div>
-  <div class="asm-list-wrap"><span class="asm-eyebrow asm-list-h">Kit parts · low parts first</span><ul class="asm-list"></ul></div>
+  <div class="asm-about" hidden><span class="asm-eyebrow">${tr('What this part does')}</span><h3></h3><p></p></div>
+  <div class="asm-list-wrap"><span class="asm-eyebrow asm-list-h">${tr('Kit parts · low parts first')}</span><ul class="asm-list"></ul></div>
   <div class="asm-actions">
-    <button type="button" class="asm-btn" data-act="hint"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.6a4.4 4.4 0 0 0-2.6 7.9c.5.4.8.9.8 1.5h3.6c0-.6.3-1.1.8-1.5A4.4 4.4 0 0 0 8 1.6zM6.4 13h3.2M7 14.6h2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Hint</button>
-    <button type="button" class="asm-btn asm-btn-main" data-act="auto">Auto-place next</button>
-    <button type="button" class="asm-btn asm-toggle" data-act="challenge" aria-pressed="false" title="Hide the pulsing footprint: you have to know where each part goes"><span class="asm-switch" aria-hidden="true"></span>Challenge <em>off</em></button>
-    <button type="button" class="asm-btn" data-act="restart">Start over</button>
-    <button type="button" class="asm-btn" data-act="exit">Exit</button>
+    <button type="button" class="asm-btn" data-act="hint"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.6a4.4 4.4 0 0 0-2.6 7.9c.5.4.8.9.8 1.5h3.6c0-.6.3-1.1.8-1.5A4.4 4.4 0 0 0 8 1.6zM6.4 13h3.2M7 14.6h2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>${tr('Hint')}</button>
+    <button type="button" class="asm-btn asm-btn-main" data-act="auto">${tr('Auto-place next')}</button>
+    <button type="button" class="asm-btn asm-toggle" data-act="challenge" aria-pressed="false" title="${tr('Hide the pulsing footprint: you have to know where each part goes')}"><span class="asm-switch" aria-hidden="true"></span>${tr('Challenge')} <em>${tr('off')}</em></button>
+    <button type="button" class="asm-btn" data-act="restart">${tr('Start over')}</button>
+    <button type="button" class="asm-btn" data-act="exit">${tr('Exit')}</button>
   </div>
-  <p class="asm-note">Small SMD parts come pre-soldered, like a real kit.</p>
+  <p class="asm-note">${tr('Small SMD parts come pre-soldered, like a real kit.')}</p>
 </aside>
 <div class="asm-toast" role="status"></div>
 <div class="asm-tip"></div>
 <div class="asm-ring" aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56"><circle class="asm-ring-bg" cx="28" cy="28" r="22"/><circle class="asm-ring-fg" cx="28" cy="28" r="22" transform="rotate(-90 28 28)"/></svg></div>
-<div class="asm-done" hidden role="dialog" aria-label="Board assembled">
-  <span class="asm-eyebrow">Power on</span><h3></h3><p></p>
-  <div class="asm-done-btns"><button type="button" class="asm-btn asm-btn-main" data-act="restart">Start over</button><button type="button" class="asm-btn" data-act="exit">Exit</button></div>
+<div class="asm-done" hidden role="dialog" aria-label="${tr('Board assembled')}">
+  <span class="asm-eyebrow">${tr('Power on')}</span><h3></h3><p></p>
+  <div class="asm-done-btns"><button type="button" class="asm-btn asm-btn-main" data-act="restart">${tr('Start over')}</button><button type="button" class="asm-btn" data-act="exit">${tr('Exit')}</button></div>
 </div>`;
     const $ = (s) => root.querySelector(s);
     const ui = this.ui = {
@@ -1080,7 +1081,7 @@ export class Assembly {
       toast: $('.asm-toast'), tip: $('.asm-tip'), ring: $('.asm-ring'), ringFg: $('.asm-ring-fg'), done: $('.asm-done'), doneTitle: $('.asm-done h3'), doneText: $('.asm-done p'),
       challenge: $('[data-act="challenge"]'), hintBtn: $('[data-act="hint"]'), autoBtn: $('[data-act="auto"]'),
     };
-    ui.title.textContent = this.def.name || this.def.id || 'Board';
+    ui.title.textContent = this.def.name || this.def.id || tr('Board');
     for (const p of this.pieces) {
       const li = document.createElement('li'); li.className = 'asm-row'; li.tabIndex = 0; li.setAttribute('role', 'button');
       const dot = document.createElement('span'); dot.className = 'asm-dot';
@@ -1112,7 +1113,7 @@ export class Assembly {
     else if (p.state === 'carried') this._return(p);
     else {
       this.lastPiece = p; this.flashPiece = p; this.flashUntil = p.state === 'tacked' ? performance.now() + 1800 : 0;
-      if (p.state === 'tacked') this._toast('It is only tacked in place — hold the iron on it to solder.');
+      if (p.state === 'tacked') this._toast(tr('It is only tacked in place — hold the iron on it to solder.'));
       this._refresh();
     }
     this.viewer.dirty = true;
@@ -1122,7 +1123,9 @@ export class Assembly {
     t.textContent = msg; t.classList.toggle('is-warn', warn); t.classList.remove('is-on'); void t.offsetWidth; t.classList.add('is-on');
     clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => t.classList.remove('is-on'), 3200);
   }
-  _say(el, before, strong, after = '') {
+  /** Show a translated sentence; its {part} placeholder is rendered in bold as `strong`. */
+  _say(el, text, strong) {
+    const [before, after = ''] = text.split('{part}');
     el.textContent = before;
     if (strong) { const b = document.createElement('strong'); b.textContent = strong; el.append(b, after); }
   }
@@ -1138,8 +1141,8 @@ export class Assembly {
     const next = this._next(), c = this.carried;
     ui.barDone.style.width = (total ? (soldered / total) * 100 : 0) + '%'; ui.barPlaced.style.width = (total ? (placed / total) * 100 : 0) + '%';
     ui.bar.setAttribute('aria-valuemax', total); ui.bar.setAttribute('aria-valuenow', soldered);
-    ui.count.replaceChildren(); { const b = document.createElement('b'); b.textContent = soldered; ui.count.append(b, ` / ${total} soldered`); }
-    const LAB = { tray: 'tray', carried: 'in hand', flying: 'placing', tacked: 'tacked', soldering: 'soldering', soldered: 'soldered' };
+    ui.count.replaceChildren(); { const b = document.createElement('b'); b.textContent = soldered; ui.count.append(b, tr(' / {total} soldered', { total })); }
+    const LAB = { tray: tr('tray'), carried: tr('in hand'), flying: tr('placing'), tacked: tr('tacked'), soldering: tr('soldering'), soldered: tr('soldered') };
     for (const p of this.pieces) {
       const cls = 'asm-row is-' + (p.state === 'flying' || p.state === 'soldering' ? 'tacked' : p.state) + (p === next && !c && this.phase === 'play' ? ' is-next' : '') + (p === this.hoverPiece ? ' is-hover' : '');
       if (p.row.className !== cls) p.row.className = cls;
@@ -1152,18 +1155,18 @@ export class Assembly {
       else ui.list.scrollTo({ top: focusRow.offsetTop - ui.list.clientHeight / 2 + focusRow.offsetHeight / 2, behavior: 'smooth' });
     }
     // instruction line
-    ui.stepN.textContent = this.phase === 'done' ? 'Finished' : this.phase === 'intro' ? 'Unpacking' : `Step ${Math.min(total, soldered + 1)} of ${total}`;
-    if (this.phase === 'intro') this._say(ui.instr, 'Taking the board apart… every part goes to the tray.');
-    else if (this.phase === 'done') this._say(ui.instr, 'Every part is soldered. Powering the board on.');
-    else if (c) this.challenge ? this._say(ui.instr, 'Where does the ', c.label, ' go? Click its place on the board.') : this._say(ui.instr, 'Place the ', c.label, ' on its pulsing footprint.');
-    else if (tacked) this._say(ui.instr, 'Now hold the iron on the ', tacked.label, ' to solder it.');
-    else if (next) this._say(ui.instr, 'Pick the ', next.label, ' from the tray.');
-    else this._say(ui.instr, 'Finishing the last joint…');
+    ui.stepN.textContent = this.phase === 'done' ? tr('Finished') : this.phase === 'intro' ? tr('Unpacking') : tr('Step {n} of {total}', { n: Math.min(total, soldered + 1), total });
+    if (this.phase === 'intro') this._say(ui.instr, tr('Taking the board apart… every part goes to the tray.'));
+    else if (this.phase === 'done') this._say(ui.instr, tr('Every part is soldered. Powering the board on.'));
+    else if (c) this.challenge ? this._say(ui.instr, tr('Where does the {part} go? Click its place on the board.'), c.label) : this._say(ui.instr, tr('Place the {part} on its pulsing footprint.'), c.label);
+    else if (tacked) this._say(ui.instr, tr('Now hold the iron on the {part} to solder it.'), tacked.label);
+    else if (next) this._say(ui.instr, tr('Pick the {part} from the tray.'), next.label);
+    else this._say(ui.instr, tr('Finishing the last joint…'));
     // what this part does
     const a = c || this.lastPiece;
     ui.about.hidden = !a || !a.text;
     if (a && a.text) { ui.aboutH.textContent = a.label; ui.aboutP.textContent = a.text; }
-    ui.challenge.setAttribute('aria-pressed', String(this.challenge)); ui.challenge.querySelector('em').textContent = this.challenge ? 'on' : 'off';
+    ui.challenge.setAttribute('aria-pressed', String(this.challenge)); ui.challenge.querySelector('em').textContent = this.challenge ? tr('on') : tr('off');
     const playing = this.phase === 'play';
     ui.hintBtn.disabled = ui.autoBtn.disabled = !playing || (!c && !tacked && !next);
     ui.root.classList.toggle('asm-carrying', !!c);

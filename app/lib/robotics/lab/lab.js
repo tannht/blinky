@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { studioEnv } from '../core/viewer.js';
 import { glowSprite } from '../core/builder.js';
 import { hydrateBoardDef } from '../core/boardSchema.js';
+import { t as tr, localize } from '../i18n.js';
 
 const MODULE_LOADERS = {
   led: () => import('./modules/led.js'),
@@ -126,30 +127,30 @@ class Lab {
     this.root.innerHTML = `
 <div class="lab">
   <div class="lab-bar">
-    <div class="lab-bar-l"><button class="lab-btn" data-lab="missions">Missions</button><span class="lab-title"></span></div>
+    <div class="lab-bar-l"><button class="lab-btn" data-lab="missions">${tr('Missions')}</button><span class="lab-title"></span></div>
     <div class="lab-bar-r">
-      <button class="lab-btn lab-primary" data-lab="run">Run</button>
-      <button class="lab-btn" data-lab="auto">Wire it for me</button>
-      <button class="lab-btn" data-lab="unwire">Remove wires</button>
-      <button class="lab-btn lab-ico" data-lab="undo" disabled title="Undo (${modKey}Z)" aria-label="Undo"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5.5 4.5H2.5v3M2.8 4.8A5.5 5.5 0 1 1 3.5 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button>
-      <button class="lab-btn lab-ico" data-lab="redo" disabled title="Redo (${modKey}Shift+Z)" aria-label="Redo"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M10.5 4.5h3v3M13.2 4.8A5.5 5.5 0 1 0 12.5 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Redo</span></button>
-      <button class="lab-btn lab-ico" data-lab="reset" title="Reset workbench" aria-label="Reset workbench"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button>
+      <button class="lab-btn lab-primary" data-lab="run">${tr('Run')}</button>
+      <button class="lab-btn" data-lab="auto">${tr('Wire it for me')}</button>
+      <button class="lab-btn" data-lab="unwire">${tr('Remove wires')}</button>
+      <button class="lab-btn lab-ico" data-lab="undo" disabled title="${tr('Undo')} (${modKey}Z)" aria-label="${tr('Undo')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5.5 4.5H2.5v3M2.8 4.8A5.5 5.5 0 1 1 3.5 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Undo')}</span></button>
+      <button class="lab-btn lab-ico" data-lab="redo" disabled title="${tr('Redo')} (${modKey}Shift+Z)" aria-label="${tr('Redo')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M10.5 4.5h3v3M13.2 4.8A5.5 5.5 0 1 0 12.5 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Redo')}</span></button>
+      <button class="lab-btn lab-ico" data-lab="reset" title="${tr('Reset workbench')}" aria-label="${tr('Reset workbench')}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Reset')}</span></button>
       <span class="lab-sep" aria-hidden="true"></span>
-      <button class="lab-btn" data-lab="view">Top view</button>
-      <button class="lab-btn" data-lab="sound" aria-pressed="true">Sound on</button>
-      <button class="lab-btn" data-lab="lofi" aria-pressed="false">Lofi</button>
-      <button class="lab-btn lab-full" data-lab="full" aria-pressed="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+      <button class="lab-btn" data-lab="view">${tr('Top view')}</button>
+      <button class="lab-btn" data-lab="sound" aria-pressed="true">${tr('Sound on')}</button>
+      <button class="lab-btn" data-lab="lofi" aria-pressed="false">${tr('Lofi')}</button>
+      <button class="lab-btn lab-full" data-lab="full" aria-pressed="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tr('Full screen')}</span></button>
     </div>
   </div>
   <div class="lab-main">
-    <aside class="lab-palette" aria-label="Parts"></aside>
+    <aside class="lab-palette" aria-label="${tr('Parts')}"></aside>
     <div class="lab-stage">
       <div class="lab-canvas"></div>
       <div class="lab-hint"></div>
       <div class="lab-tip" hidden></div>
       <div class="lab-seltools" hidden></div>
       <div class="lab-controls" hidden></div>
-      <div class="lab-loading">Setting up the bench…</div>
+      <div class="lab-loading">${tr('Setting up the bench…')}</div>
       <div class="lab-overlay" hidden></div>
     </div>
     <aside class="lab-side"></aside>
@@ -169,8 +170,8 @@ class Lab {
       else if (a === 'undo') this.undo();
       else if (a === 'redo') this.redo();
       else if (a === 'reset') this.resetBench();
-      else if (a === 'view') { this.topView = !this.topView; this.el.view.textContent = this.topView ? '3D view' : 'Top view'; this._frameAll(true); }
-      else if (a === 'sound') { this.sound = !this.sound; b.textContent = this.sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', this.sound); if (!this.sound) this._silence(); }
+      else if (a === 'view') { this.topView = !this.topView; this.el.view.textContent = this.topView ? tr('3D view') : tr('Top view'); this._frameAll(true); }
+      else if (a === 'sound') { this.sound = !this.sound; b.textContent = this.sound ? tr('Sound on') : tr('Sound off'); b.setAttribute('aria-pressed', this.sound); if (!this.sound) this._silence(); }
       else if (a === 'full') this._toggleFull();
       else if (a === 'lofi') import('../lofi.js').then(m => m.toggleLofi()).catch(() => {});
       else if (a === 'add') this._addFromUser(v);
@@ -207,7 +208,7 @@ class Lab {
     if (on) { try { const p = el.requestFullscreen?.(); p?.then(() => { this.fsApi = true; }).catch(() => {}); } catch {} this.focused = true; }
     else if (document.fullscreenElement === el) { try { document.exitFullscreen(); } catch {} }
     if (on) emit({ k: 'lab', l: 'full' });
-    const b = this.root.querySelector('[data-lab="full"]'); if (b) { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen'; }
+    const b = this.root.querySelector('[data-lab="full"]'); if (b) { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? tr('Exit full screen') : tr('Full screen'); }
     if (!this.fsBound) { this.fsBound = true; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.fsApi) { this.fsApi = false; this._toggleFull(false); } }); }
     this._resize(); this._frameAll(false); requestAnimationFrame(() => { this._resize(); this._frameAll(false); });
   }
@@ -335,8 +336,9 @@ class Lab {
   // ───────────────────────── boot ─────────────────────────
   async _boot() {
     const mods = await Promise.allSettled(MODULE_IDS.map(id => MODULE_LOADERS[id]()));
-    mods.forEach((m, i) => { if (m.status === 'fulfilled' && m.value.default) this.moduleDefs[MODULE_IDS[i]] = m.value.default; });
+    mods.forEach((m, i) => { if (m.status === 'fulfilled' && m.value.default) this.moduleDefs[MODULE_IDS[i]] = localize(m.value.default, { nameIsProse: true }); });
     try { this.missions = (await import('./missions.js')).MISSIONS || []; } catch { this.missions = []; }
+    this.missions.forEach((m) => localize(m));
     this.missions = this.missions.filter(m => m.parts.every(p => this._def(p.type)));
     this._renderPalette();
     this.el.loading.hidden = true;
@@ -572,25 +574,25 @@ class Lab {
     for (const pins of this.nets.values()) {
       if (pins.length < 2 || !this.wires.some(w => this.netOf(w.a) === this.netOf(pins[0]))) continue;
       const sources = pins.filter(src), volts = [...new Set(sources.map(pinVolts).filter(v => v != null))];
-      if (volts.includes(0) && volts.some(v => v > 0)) { const hot = sources.find(p => pinVolts(p) > 0), g = sources.find(p => pinVolts(p) === 0); out.push({ sev: 'err', msg: `Short circuit: ${label(hot)} is wired straight to ${label(g)}.` }); continue; }
+      if (volts.includes(0) && volts.some(v => v > 0)) { const hot = sources.find(p => pinVolts(p) > 0), g = sources.find(p => pinVolts(p) === 0); out.push({ sev: 'err', msg: tr('Short circuit: {a} is wired straight to {b}.', { a: label(hot), b: label(g) }) }); continue; }
       const pos = volts.filter(v => v > 0);
-      if (pos.length > 1) out.push({ sev: 'err', msg: `Two different supplies are joined (${pos.join(' V and ')} V): ${sources.filter(p => pinVolts(p) > 0).map(label).join(' + ')}.` });
+      if (pos.length > 1) out.push({ sev: 'err', msg: tr('Two different supplies are joined ({v} V): {list}.', { v: pos.join(` V ${tr('and')} `), list: sources.filter(p => pinVolts(p) > 0).map(label).join(' + ') }) });
       const gpio33 = pins.filter(p => p.item.kind === 'board' && p.item.lab.logic === 3.3 && !['pwr', 'gnd', 'nc'].includes(p.kind));
       if (gpio33.length) {
-        if (pos.some(v => v >= 5)) out.push({ sev: 'err', msg: `${label(gpio33[0])} is a 3.3 V pin but this wire carries ${Math.max(...pos)} V. That can destroy the pin.` });
+        if (pos.some(v => v >= 5)) out.push({ sev: 'err', msg: tr('{pin} is a 3.3 V pin but this wire carries {v} V. That can destroy the pin.', { pin: label(gpio33[0]), v: Math.max(...pos) }) });
         const g5 = pins.find(p => p.item.kind === 'board' && p.item.lab.logic === 5 && !['pwr', 'gnd', 'nc'].includes(p.kind) && !/^RX/.test(norm(p.name).replace(/^D?\d+/, '')) && !/RX/.test(norm(p.name)));
-        if (g5) out.push({ sev: 'warn', msg: `${label(g5)} outputs 5 V into ${label(gpio33[0])} (3.3 V logic). Put a level shifter in between.` });
+        if (g5) out.push({ sev: 'warn', msg: tr('{a} outputs 5 V into {b} (3.3 V logic). Put a level shifter in between.', { a: label(g5), b: label(gpio33[0]) }) });
       }
       const tx = pins.filter(p => /(^|[^A-Z])TXD?\d?$|^TXD?\d?/.test(norm(p.name)) && p.item.kind === 'board'), rx = pins.filter(p => /^RXD?\d?|RXD?\d?$/.test(norm(p.name)) && p.item.kind === 'board');
-      if (tx.length > 1 && new Set(tx.map(p => p.item)).size > 1) out.push({ sev: 'warn', msg: `Two TX pins are tied together (${tx.map(label).join(' and ')}). TX must go to the other board's RX.` });
-      if (rx.length > 1 && !tx.length && new Set(rx.map(p => p.item)).size > 1) out.push({ sev: 'warn', msg: `Two RX pins are tied together (${rx.map(label).join(' and ')}). Nobody is talking on this wire.` });
+      if (tx.length > 1 && new Set(tx.map(p => p.item)).size > 1) out.push({ sev: 'warn', msg: tr('Two TX pins are tied together ({list}). TX must go to the other board\'s RX.', { list: tx.map(label).join(` ${tr('and')} `) }) });
+      if (rx.length > 1 && !tx.length && new Set(rx.map(p => p.item)).size > 1) out.push({ sev: 'warn', msg: tr('Two RX pins are tied together ({list}). Nobody is talking on this wire.', { list: rx.map(label).join(` ${tr('and')} `) }) });
     }
     const boards = this.items.filter(i => i.kind === 'board');
     for (let i = 0; i < boards.length; i++) for (let j = i + 1; j < boards.length; j++) {
       const A = boards[i], B = boards[j];
       const sig = this.wires.some(w => { const ps = this.nets.get(this.netOf(w.a)); return ps.some(p => p.item === A && p.kind !== 'gnd') && ps.some(p => p.item === B && p.kind !== 'gnd'); });
       const ga = A.pins.find(p => p.kind === 'gnd'), gb = B.pins.find(p => p.kind === 'gnd');
-      if (sig && ga && gb && this.netOf(ga) !== this.netOf(gb)) out.push({ sev: 'warn', msg: `${A.name} and ${B.name} share a signal but not a ground. Connect GND to GND so they agree on what 0 V is.` });
+      if (sig && ga && gb && this.netOf(ga) !== this.netOf(gb)) out.push({ sev: 'warn', msg: tr('{a} and {b} share a signal but not a ground. Connect GND to GND so they agree on what 0 V is.', { a: A.name, b: B.name }) });
     }
     this.erc = out;
   }
@@ -704,7 +706,7 @@ class Lab {
     if (this._lastSnap) this.redoStack.push(this._lastSnap);
     this._restore(prev);
     emit({ k: 'lab', l: 'undo' });
-    this._hint('Undid last change.');
+    this._hint(tr('Undid last change.'));
   }
   redo() {
     if (!this.redoStack.length) return;
@@ -713,7 +715,7 @@ class Lab {
     if (this._lastSnap) this.undoStack.push(this._lastSnap);
     this._restore(next);
     emit({ k: 'lab', l: 'redo' });
-    this._hint('Redid change.');
+    this._hint(tr('Redid change.'));
   }
   resetBench() {
     if (this.running) this.stop();
@@ -721,7 +723,7 @@ class Lab {
     this._select(null);
     this.selPin = null;
     this.topView = false;
-    if (this.el.view) this.el.view.textContent = 'Top view';
+    if (this.el.view) this.el.view.textContent = tr('Top view');
     this.clearBench();
     this.tab = 'steps';
     this.success = false;
@@ -731,27 +733,27 @@ class Lab {
       this._changed();
       this._frameAll(true);
       emit({ k: 'lab', l: 'reset' });
-      this._hint('Mission reset. Click a glowing pin, then the pin it should connect to.');
+      this._hint(tr('Mission reset. Click a glowing pin, then the pin it should connect to.'));
     } else {
       this._changed();
       this._frameAll(true);
       emit({ k: 'lab', l: 'reset' });
-      this._hint('Workbench reset. Pick boards and parts on the left, then click a pin to start a wire.');
+      this._hint(tr('Workbench reset. Pick boards and parts on the left, then click a pin to start a wire.'));
     }
   }
 
   // ───────────────────────── modes ─────────────────────────
   freeBuild() {
     this.stop(); this.clearBench(); this.mode = 'free'; this.mission = null; this.tab = 'steps';
-    this.el.title.textContent = 'Free build'; emit({ k: 'lab', l: 'free' });
-    this._changed({ history: false }); this._resetHistory(); this._bar(); this._frameAll(false); this._hint('Pick boards and parts on the left, then click a pin to start a wire.');
+    this.el.title.textContent = tr('Free build'); emit({ k: 'lab', l: 'free' });
+    this._changed({ history: false }); this._resetHistory(); this._bar(); this._frameAll(false); this._hint(tr('Pick boards and parts on the left, then click a pin to start a wire.'));
   }
   loadMission(m) {
     if (!m) return this.freeBuild();
     this.stop(); this.clearBench(); this.mode = 'mission'; this.mission = m; this.tab = 'steps'; this.wiredSent = false; emit({ k: 'mission', l: m.id, i: 0 });
-    this.el.title.innerHTML = `<b>${esc(m.title)}</b> <span>${esc(m.level || '')}${m.minutes ? ' · ' + m.minutes + ' min' : ''}</span>`;
+    this.el.title.innerHTML = `<b>${esc(m.title)}</b> <span>${esc(tr(m.level || ''))}${m.minutes ? ' · ' + m.minutes + ' ' + tr('min') : ''}</span>`;
     for (const p of m.parts) this.addItem(p.type, p);
-    this._changed({ history: false }); this._resetHistory(); this._bar(); this._frameAll(false); this._hint('Click a glowing pin, then the pin it should connect to.');
+    this._changed({ history: false }); this._resetHistory(); this._bar(); this._frameAll(false); this._hint(tr('Click a glowing pin, then the pin it should connect to.'));
   }
   autoWire(all) {
     if (!this.mission) return;
@@ -782,7 +784,7 @@ class Lab {
   // ───────────────────────── simulation ─────────────────────────
   run() {
     if (this.running) return;
-    if (this.mission && !this.done.every(Boolean)) { this._hint(`Finish the wiring first: ${this.done.filter(d => !d).length} connection(s) to go.`, true); return; }
+    if (this.mission && !this.done.every(Boolean)) { this._hint(tr('Finish the wiring first: {n} connection(s) to go.', { n: this.done.filter(d => !d).length }), true); return; }
     this.running = true; this.simT = 0; this.serial = []; this._cancelWire(); this._select(null);
     emit({ k: 'run', l: this.mission ? this.mission.id : 'free' }); if (this.mission) emit({ k: 'mission', l: this.mission.id, i: 2 });
     if (this.mission) {
@@ -796,13 +798,13 @@ class Lab {
       this.tab = 'serial';
       setTimeout(() => { if (this.running && this.mission) { this.success = true; emit({ k: 'mission', l: this.mission.id, i: 3 }); this._renderSide(); } }, 2500);
     }
-    this._changed(); this._hint(this.mission?.watch || 'Running. Try the controls at the bottom left.');
+    this._changed(); this._hint(this.mission?.watch || tr('Running. Try the controls at the bottom left.'));
   }
   stop() {
     if (!this.running) return;
     this.running = false; this.sim = null; this.success = false; this._silence();
     for (const it of this.items) { const keep = {}; for (const k of ['pressed', 'value', 'distance', 'temp', 'hum']) if (k in it.state) keep[k] = it.state[k]; it.state = { ...(it.def.defaults || {}), ...keep, pressed: false }; if (it.kind === 'board') it.state.led = false; this._applyState(it); }
-    this._changed(); this._hint('Stopped.');
+    this._changed(); this._hint(tr('Stopped.'));
   }
   _applyState(it) {
     if (it.kind === 'board') this._boardLed(it, !!it.state.led);
@@ -948,12 +950,12 @@ class Lab {
       this.ring.visible = true;
       this._tip(h.pin);
       if (this.from && h.pin !== this.from) {
-        this._hint(`${this.from.item.name} · ${this.from.name} → ${h.pin.item.name} · ${h.pin.name} (click to connect)`);
+        this._hint(tr('{a} · {pa} → {b} · {pb} (click to connect)', { a: this.from.item.name, pa: this.from.name, b: h.pin.item.name, pb: h.pin.name }));
       }
     } else {
       this.ring.visible = false;
       this._tip(h.item && !this.from ? { item: h.item } : null);
-      if (this.from) this._hint(`${this.from.item.name} · ${this.from.name} selected. Click target pin to connect (Esc to cancel).`);
+      if (this.from) this._hint(tr('{a} · {pin} selected. Click target pin to connect (Esc to cancel).', { a: this.from.item.name, pin: this.from.name }));
     }
     this.renderer.domElement.style.cursor = h.pin ? 'crosshair' : h.item ? (this.running && h.item.def.interact === 'press' ? 'pointer' : (this.from ? 'grab' : 'grab')) : h.wire ? 'pointer' : '';
     if (this.from) this._rubber(h.pin);
@@ -967,15 +969,15 @@ class Lab {
     if (!d) return;
     this._setPtr(e); const h = this._hit();
     if (this.from) {
-      if (h.pin && h.pin !== this.from) { const w = this.addWire(this.from, h.pin); this._cancelWire(); if (w) { emit({ k: 'wire', l: this.mission ? this.mission.id : 'free' }); this._changed(); this._hint('Connected. Click another pin to add the next wire.'); } }
+      if (h.pin && h.pin !== this.from) { const w = this.addWire(this.from, h.pin); this._cancelWire(); if (w) { emit({ k: 'wire', l: this.mission ? this.mission.id : 'free' }); this._changed(); this._hint(tr('Connected. Click another pin to add the next wire.')); } }
       else if (h.pin === this.from && !d.started && !d.moved) this._cancelWire();
-      else if (!h.pin && !d.moved && !d.started) { this._cancelWire(); this._hint('Wire cancelled. Click any pin to start.'); }
-      else if (!h.pin && d.started && d.moved) { this._cancelWire(); this._hint('Wire cancelled. Click any pin to start.'); }
+      else if (!h.pin && !d.moved && !d.started) { this._cancelWire(); this._hint(tr('Wire cancelled. Click any pin to start.')); }
+      else if (!h.pin && d.started && d.moved) { this._cancelWire(); this._hint(tr('Wire cancelled. Click any pin to start.')); }
       return;
     }
     if (!d.moved) { if (h.wire) this._select(null, h.wire); else if (!h.item) this._select(null); }
   }
-  _startWire(pin) { if (this.running) this.stop(); this.from = pin; this.selPin = pin; this.fromRing.position.copy(this._pinAnchor(pin)); this.fromRing.visible = true; this._updatePinDots(); this._select(null); this.tabPin = true; this._renderSide(); this._hint(`${pin.item.name} · ${pin.name} selected. Click target pin to connect (Esc to cancel).`); }
+  _startWire(pin) { if (this.running) this.stop(); this.from = pin; this.selPin = pin; this.fromRing.position.copy(this._pinAnchor(pin)); this.fromRing.visible = true; this._updatePinDots(); this._select(null); this.tabPin = true; this._renderSide(); this._hint(tr('{a} · {pin} selected. Click target pin to connect (Esc to cancel).', { a: pin.item.name, pin: pin.name })); }
   _cancelWire() { this.from = null; this.fromRing.visible = false; if (this.pinDots) this.pinDots.visible = false; for (const c of [...this.rubber.children]) { this.rubber.remove(c); c.geometry.dispose(); } this.dirty = true; }
   _rubber(toPin) {
     for (const c of [...this.rubber.children]) { this.rubber.remove(c); c.geometry.dispose(); }
@@ -996,15 +998,15 @@ class Lab {
     const el = this.el.sel, it = this.selItem, w = this.selWire;
     if (!it && !w) { el.hidden = true; return; }
     el.hidden = false;
-    if (it) { this.selBox.box.setFromObject(it.holder); el.innerHTML = `<span>${esc(it.name)}</span><button data-lab="rotate" title="Rotate 90° (R)">Rotate</button><button data-lab="delete" title="Remove (Del)">Remove</button>`; }
-    else el.innerHTML = `<span>Wire</span>${Object.keys(WIRE).map(c => `<button class="lab-sw${w.color === c ? ' on' : ''}" data-lab="color" data-v="${c}" style="--c:${WIRE[c]}" aria-label="${c}"></button>`).join('')}<button data-lab="delete">Remove</button>`;
+    if (it) { this.selBox.box.setFromObject(it.holder); el.innerHTML = `<span>${esc(it.name)}</span><button data-lab="rotate" title="${tr('Rotate 90° (R)')}">${tr('Rotate')}</button><button data-lab="delete" title="${tr('Remove (Del)')}">${tr('Remove')}</button>`; }
+    else el.innerHTML = `<span>${tr('Wire')}</span>${Object.keys(WIRE).map(c => `<button class="lab-sw${w.color === c ? ' on' : ''}" data-lab="color" data-v="${c}" style="--c:${WIRE[c]}" aria-label="${c}"></button>`).join('')}<button data-lab="delete">${tr('Remove')}</button>`;
   }
   _rotateSel() { const it = this.selItem; if (!it) return; this._place(it, it.x, it.y, (it.rot + 90) % 360); this._selTools(); this._changed(); }
   _deleteSel() { if (this.selWire) this.removeWire(this.selWire); else if (this.selItem) { this.removeItem(this.selItem); this._changed(); } }
   _tip(o) {
     const el = this.el.tip; if (!o) { el.hidden = true; return; }
     el.hidden = false; el.style.left = Math.min(this.W - 240, this.px + 16) + 'px'; el.style.top = this.py + 18 + 'px';
-    el.innerHTML = o.item && !o.name ? `<b>${esc(o.item.name)}</b><i>drag to move · R rotates</i>` : `<b class="k-${o.kind}">${esc(o.name)}</b><span>${esc(o.fn || '')}</span><i>${esc(o.item.name)}</i>`;
+    el.innerHTML = o.item && !o.name ? `<b>${esc(o.item.name)}</b><i>${tr('drag to move · R rotates')}</i>` : `<b class="k-${o.kind}">${esc(o.name)}</b><span>${esc(tr(o.fn || ''))}</span><i>${esc(o.item.name)}</i>`;
   }
   _hint(text, warn) { this.el.hint.textContent = text; this.el.hint.classList.toggle('warn', !!warn); }
   _frameAll(animate) {
@@ -1021,68 +1023,68 @@ class Lab {
   // ───────────────────────── panels ─────────────────────────
   _bar() {
     const ready = !this.mission || this.done.every(Boolean);
-    this.el.run.textContent = this.running ? 'Stop' : 'Run'; this.el.run.classList.toggle('is-ready', ready && !this.running); this.el.run.classList.toggle('is-stop', this.running);
+    this.el.run.textContent = this.running ? tr('Stop') : tr('Run'); this.el.run.classList.toggle('is-ready', ready && !this.running); this.el.run.classList.toggle('is-stop', this.running);
     this.el.auto.hidden = !this.mission || ready;
     if (this.el.undo) this.el.undo.disabled = !this.undoStack.length;
     if (this.el.redo) this.el.redo.disabled = !this.redoStack.length;
-    if (this.el.reset) this.el.reset.title = this.mission ? 'Reset mission to starting state' : 'Reset workbench and view';
+    if (this.el.reset) this.el.reset.title = this.mission ? tr('Reset mission to starting state') : tr('Reset workbench and view');
   }
   _renderPalette() {
     const cats = {}; for (const m of Object.values(this.moduleDefs)) (cats[m.category || 'Modules'] ||= []).push(m);
     const card = (type, name, sub, color) => `<button class="lab-part" data-lab="add" data-v="${type}"><i style="--c:${color}"></i><span><b>${esc(name)}</b><small>${esc(sub || '')}</small></span></button>`;
     const order = ['Outputs', 'Inputs', 'Sensors', 'Actuators', 'Power', 'Interface'];
-    this.el.palette.innerHTML = `<h4>Boards</h4>${Object.values(this.boardDefs).map(b => card('board:' + b.id, b.name, (b.compare?.logic || '') + ' logic', b.accent || '#888')).join('')}` +
-      Object.keys(cats).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99).map(c => `<h4>${esc(c)}</h4>${cats[c].map(m => card('mod:' + m.id, m.name, m.blurb, '#b9ad94')).join('')}`).join('') +
-      `<button class="lab-btn lab-clear" data-lab="clear">Clear the bench</button>`;
+    this.el.palette.innerHTML = `<h4>${tr('Boards')}</h4>${Object.values(this.boardDefs).map(b => card('board:' + b.id, b.name, tr('{v} logic', { v: b.compare?.logic || '' }), b.accent || '#888')).join('')}` +
+      Object.keys(cats).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99).map(c => `<h4>${esc(tr(c))}</h4>${cats[c].map(m => card('mod:' + m.id, m.name, m.blurb, '#b9ad94')).join('')}`).join('') +
+      `<button class="lab-btn lab-clear" data-lab="clear">${tr('Clear the bench')}</button>`;
     for (const type of THUMBS.keys()) this._paintThumb(type);
   }
   _renderControls() {
     const rows = [];
     for (const it of this.items) {
       const ia = it.def.interact; if (!ia) continue;
-      if (ia === 'press') rows.push(`<label><span>${esc(it.name)}</span><button class="lab-press" data-press="${it.id}">Hold to press</button></label>`);
-      else { const sl = ia === 'knob' ? { key: 'value', min: 0, max: 1, unit: '', label: 'Knob' } : ia.slider; if (!sl) continue; const v = it.state[sl.key] ?? sl.min;
+      if (ia === 'press') rows.push(`<label><span>${esc(it.name)}</span><button class="lab-press" data-press="${it.id}">${tr('Hold to press')}</button></label>`);
+      else { const sl = ia === 'knob' ? { key: 'value', min: 0, max: 1, unit: '', label: tr('Knob') } : ia.slider; if (!sl) continue; const v = it.state[sl.key] ?? sl.min;
         rows.push(`<label><span>${esc(it.name)} · ${esc(sl.label)}</span><input type="range" min="${sl.min}" max="${sl.max}" step="${(sl.max - sl.min) / 200}" value="${v}" data-ctl="${it.id}" data-key="${sl.key}" data-unit="${esc(sl.unit || '')}"><output>${this._fmt(v, sl.unit || '')}</output></label>`); }
     }
-    this.el.controls.hidden = !rows.length; this.el.controls.innerHTML = rows.length ? `<h5>Try it</h5>${rows.join('')}` : '';
+    this.el.controls.hidden = !rows.length; this.el.controls.innerHTML = rows.length ? `<h5>${tr('Try it')}</h5>${rows.join('')}` : '';
   }
   _code(code) {
     const list = Array.isArray(code) ? code : code ? [code] : [];
     const hl = (src) => esc(src).replace(/(\/\/[^\n]*|#[^\n]*)/g, '<i>$1</i>').replace(/\b(void|int|float|const|if|else|for|while|return|def|import|from|True|False|HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|long|unsigned|bool|char|byte|in|and|or|not|None|try|except)\b(?![^<]*<\/i>)/g, '<b>$1</b>');
-    return list.map(c => `${c.title ? `<h6>${esc(c.title)}</h6>` : ''}<pre class="lab-code">${hl(c.src || '')}</pre>`).join('') || '<p class="lab-muted">No code for this one.</p>';
+    return list.map(c => `${c.title ? `<h6>${esc(c.title)}</h6>` : ''}<pre class="lab-code">${hl(c.src || '')}</pre>`).join('') || `<p class="lab-muted">${tr('No code for this one.')}</p>`;
   }
   _renderSide() {
-    const m = this.mission, el = this.el.side, tabs = m ? [['steps', 'Steps'], ['code', 'Code'], ['serial', 'Serial']] : [['steps', 'Bench'], ['serial', 'Serial']];
+    const m = this.mission, el = this.el.side, tabs = m ? [['steps', tr('Steps')], ['code', tr('Code')], ['serial', tr('Serial')]] : [['steps', tr('Bench')], ['serial', tr('Serial')]];
     if (!tabs.some(t => t[0] === this.tab)) this.tab = 'steps';
     let h = `<div class="lab-tabs">${tabs.map(t => `<button data-lab="tab" data-v="${t[0]}" class="${this.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div><div class="lab-pane">`;
     const erc = (this.erc || []).map(e => `<p class="lab-erc ${e.sev}">${esc(e.msg)}</p>`).join('');
     const pin = this.selPin && this.items.includes(this.selPin.item) ? this.selPin : null;
     const pinCard = pin ? (() => { const d = this.drive.get(pin.key), gp = pin.item.kind === 'board' && !['pwr', 'gnd', 'nc'].includes(pin.kind);
-      return `<div class="lab-pin"><b class="k-${pin.kind}">${esc(pin.name)}</b><span>${esc(pin.item.name)}</span><p>${esc(pin.fn || '')}</p>${gp && !m ? `<div class="lab-drive"><small>Drive this pin</small>${[['off', 'Off'], ['high', 'HIGH'], ['low', 'LOW'], ['blink', 'Blink'], ['pwm', 'PWM']].map(([k, t]) => `<button data-lab="drive" data-v="${k}" class="${(d?.mode || 'off') === k ? 'on' : ''}">${t}</button>`).join('')}${d?.mode === 'pwm' ? `<input type="range" min="0" max="1" step="0.01" value="${d.duty}" data-duty="${pin.key}">` : ''}</div>` : ''}</div>`; })() : '';
+      return `<div class="lab-pin"><b class="k-${pin.kind}">${esc(pin.name)}</b><span>${esc(pin.item.name)}</span><p>${esc(tr(pin.fn || ''))}</p>${gp && !m ? `<div class="lab-drive"><small>${tr('Drive this pin')}</small>${[['off', tr('Off')], ['high', 'HIGH'], ['low', 'LOW'], ['blink', tr('Blink')], ['pwm', 'PWM']].map(([k, t]) => `<button data-lab="drive" data-v="${k}" class="${(d?.mode || 'off') === k ? 'on' : ''}">${t}</button>`).join('')}${d?.mode === 'pwm' ? `<input type="range" min="0" max="1" step="0.01" value="${d.duty}" data-duty="${pin.key}">` : ''}</div>` : ''}</div>`; })() : '';
     if (this.tab === 'steps' && m) {
       const cur = this.done.findIndex(d => !d), all = cur < 0;
       h += `<p class="lab-goal">${esc(m.goal)}</p><p class="lab-intro">${esc(m.intro || '')}</p>${erc}<ol class="lab-steps">` + m.wires.map((w, i) => {
         const [ra, na] = this._split(w.a), [rb, nb] = this._split(w.b), A = this.items.find(x => x.ref === ra), B = this.items.find(x => x.ref === rb);
-        return `<li class="${this.done[i] ? 'done' : i === cur ? 'cur' : ''}"><span class="dot" style="--c:${WIRE[w.color] || '#999'}"></span><div><b>${esc(A?.name || ra)} <em>${esc(na)}</em> → ${esc(B?.name || rb)} <em>${esc(nb)}</em></b>${i === cur || this.done[i] ? `<p>${esc(w.why || '')}</p>` : ''}${i === cur ? `<button class="lab-link" data-lab="step">Show me</button>` : ''}</div></li>`;
+        return `<li class="${this.done[i] ? 'done' : i === cur ? 'cur' : ''}"><span class="dot" style="--c:${WIRE[w.color] || '#999'}"></span><div><b>${esc(A?.name || ra)} <em>${esc(na)}</em> → ${esc(B?.name || rb)} <em>${esc(nb)}</em></b>${i === cur || this.done[i] ? `<p>${esc(w.why || '')}</p>` : ''}${i === cur ? `<button class="lab-link" data-lab="step">${tr('Show me')}</button>` : ''}</div></li>`;
       }).join('') + `</ol>`;
-      if (all) h += this.running ? (this.success ? `<div class="lab-success"><b>It works.</b><p>${esc(m.success || '')}</p>${m.watch ? `<p><em>Try:</em> ${esc(m.watch)}</p>` : ''}<button class="lab-btn lab-primary" data-lab="next">Next mission</button></div>` : `<p class="lab-muted">Running…</p>`) : `<div class="lab-ready"><b>Wiring complete.</b><p>Press Run to power it up.</p><button class="lab-btn lab-primary" data-lab="run">Run</button></div>`;
-      if (m.learn?.length) h += `<h6>What you learn</h6><ul class="lab-learn">${m.learn.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      if (all) h += this.running ? (this.success ? `<div class="lab-success"><b>${tr('It works.')}</b><p>${esc(m.success || '')}</p>${m.watch ? `<p><em>${tr('Try:')}</em> ${esc(m.watch)}</p>` : ''}<button class="lab-btn lab-primary" data-lab="next">${tr('Next mission')}</button></div>` : `<p class="lab-muted">${tr('Running…')}</p>`) : `<div class="lab-ready"><b>${tr('Wiring complete.')}</b><p>${tr('Press Run to power it up.')}</p><button class="lab-btn lab-primary" data-lab="run">${tr('Run')}</button></div>`;
+      if (m.learn?.length) h += `<h6>${tr('What you learn')}</h6><ul class="lab-learn">${m.learn.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
       h += pinCard;
     } else if (this.tab === 'steps') {
-      h += `<p class="lab-goal">Free build</p><p class="lab-intro">Add any boards and parts, wire pin to pin, then press Run. Click a board pin to drive it HIGH, LOW, blinking or PWM and watch what is connected react.</p>${erc || (this.wires.length ? '<p class="lab-erc ok">No electrical problems found.</p>' : '')}${pinCard}`;
+      h += `<p class="lab-goal">${tr('Free build')}</p><p class="lab-intro">${tr('Add any boards and parts, wire pin to pin, then press Run. Click a board pin to drive it HIGH, LOW, blinking or PWM and watch what is connected react.')}</p>${erc || (this.wires.length ? `<p class="lab-erc ok">${tr('No electrical problems found.')}</p>` : '')}${pinCard}`;
       const it = this.selItem; if (it) h += `<div class="lab-pin"><b>${esc(it.name)}</b><p>${esc(it.def.about || it.def.summary || it.def.blurb || '')}</p></div>`;
-      h += `<p class="lab-muted">${this.items.length} item(s) · ${this.wires.length} wire(s)</p><button class="lab-btn" data-lab="missions">Browse missions</button>`;
+      h += `<p class="lab-muted">${tr('{n} item(s) · {w} wire(s)', { n: this.items.length, w: this.wires.length })}</p><button class="lab-btn" data-lab="missions">${tr('Browse missions')}</button>`;
     } else if (this.tab === 'code') h += this._code(m?.code);
-    else h += `<div class="lab-serial">${this.serial.length ? this.serial.map(l => `<div><i>${l.t.toFixed(1)}s</i><b>${esc(l.who)}</b><span>${esc(l.text)}</span></div>`).join('') : `<p class="lab-muted">${this.running ? 'Waiting for output…' : 'Press Run to see what the boards print.'}</p>`}</div>`;
+    else h += `<div class="lab-serial">${this.serial.length ? this.serial.map(l => `<div><i>${l.t.toFixed(1)}s</i><b>${esc(l.who)}</b><span>${esc(l.text)}</span></div>`).join('') : `<p class="lab-muted">${this.running ? tr('Waiting for output…') : tr('Press Run to see what the boards print.')}</p>`}</div>`;
     el.innerHTML = h + '</div>';
     if (this.tab === 'serial') { const s = el.querySelector('.lab-serial'); if (s) s.scrollTop = s.scrollHeight; }
   }
   _showMissions() {
     const o = this.el.overlay; o.hidden = false;
     const names = (m) => m.parts.filter(p => p.type.startsWith('board:')).map(p => this._def(p.type).name).join(' + ');
-    o.innerHTML = `<div class="lab-sheet"><header><h3>Missions</h3><button class="lab-btn" data-lab="close-overlay">Close</button></header><div class="lab-grid">` +
-      this.missions.map((m, i) => `<button class="lab-card${m === this.mission ? ' on' : ''}" data-lab="mission" data-v="${m.id}"><small>${String(i + 1).padStart(2, '0')} · ${esc(m.level || '')}${m.minutes ? ' · ' + m.minutes + ' min' : ''}</small><b>${esc(m.title)}</b><span>${esc(m.goal)}</span><em>${esc(names(m))}</em></button>`).join('') +
-      `<button class="lab-card lab-free" data-lab="free"><small>Sandbox</small><b>Free build</b><span>An empty bench. Any boards, any parts, your own wiring.</span><em>All 8 boards</em></button></div></div>`;
+    o.innerHTML = `<div class="lab-sheet"><header><h3>${tr('Missions')}</h3><button class="lab-btn" data-lab="close-overlay">${tr('Close')}</button></header><div class="lab-grid">` +
+      this.missions.map((m, i) => `<button class="lab-card${m === this.mission ? ' on' : ''}" data-lab="mission" data-v="${m.id}"><small>${String(i + 1).padStart(2, '0')} · ${esc(tr(m.level || ''))}${m.minutes ? ' · ' + m.minutes + ' ' + tr('min') : ''}</small><b>${esc(m.title)}</b><span>${esc(m.goal)}</span><em>${esc(names(m))}</em></button>`).join('') +
+      `<button class="lab-card lab-free" data-lab="free"><small>${tr('Sandbox')}</small><b>${tr('Free build')}</b><span>${tr('An empty bench. Any boards, any parts, your own wiring.')}</span><em>${tr('All 8 boards')}</em></button></div></div>`;
   }
   _hideOverlay() { this.el.overlay.hidden = true; }
 
@@ -1120,7 +1122,7 @@ export function initLab(root, opts = {}) {
     return lab;
   };
   if (new URLSearchParams(location.search).get('mission') || !('IntersectionObserver' in window)) return start();
-  root.innerHTML = '<div class="lab-loading" style="position:static;padding:48px;text-align:center">The lab bench sets itself up when you scroll here…</div>';
+  root.innerHTML = `<div class="lab-loading" style="position:static;padding:48px;text-align:center">${tr('The lab bench sets itself up when you scroll here…')}</div>`;
   const onEarlyAdd = (e) => {
     if (e.detail?.id) {
       queuedBoardId = e.detail.id;

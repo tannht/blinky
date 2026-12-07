@@ -3,8 +3,10 @@ import { Viewer } from './core/viewer.js';
 import { BOARDS as RAW_BOARDS } from './boards/index.js';
 import { fetchBoardCatalog, hydrateBoardDef } from './core/boardSchema.js';
 import { mountLofi, setLofiSource } from './lofi.js';
+import { t as tr, localize } from './i18n.js';
 
 const BOARDS = (Array.isArray(RAW_BOARDS) ? RAW_BOARDS : []).filter((d) => d && d.id);
+BOARDS.forEach((d) => localize(d));
 const SITE = 'Blinky';
 
 // ───────────────────────── utilities ─────────────────────────
@@ -52,19 +54,19 @@ function accentInk(rgb) {
 }
 
 const KIND = {
-  pwr: 'power', gnd: 'ground', dig: 'digital', ana: 'analog', com: 'bus', ctl: 'control', nc: 'not connected',
+  pwr: tr('power'), gnd: tr('ground'), dig: tr('digital'), ana: tr('analog'), com: tr('bus'), ctl: tr('control'), nc: tr('not connected'),
 };
 const KIND_LEGEND = [
-  ['pwr', 'Power'], ['gnd', 'Ground'], ['dig', 'Digital'], ['ana', 'Analog'],
-  ['com', 'Buses: UART, I²C, SPI'], ['ctl', 'Control: RESET, EN, BOOT'], ['nc', 'Not connected'],
+  ['pwr', tr('Power')], ['gnd', tr('Ground')], ['dig', tr('Digital')], ['ana', tr('Analog')],
+  ['com', tr('Buses: UART, I²C, SPI')], ['ctl', tr('Control: RESET, EN, BOOT')], ['nc', tr('Not connected')],
 ];
 const LEVELS = { beginner: 1, intermediate: 2, advanced: 3 };
 const COMPARE_COLS = [
-  ['mcu', 'MCU'], ['clock', 'Clock'], ['flash', 'Flash'], ['ram', 'RAM'], ['gpio', 'GPIO'],
-  ['analog', 'Analog in'], ['wireless', 'Wireless'], ['logic', 'Logic'], ['price', 'Price'],
+  ['mcu', tr('MCU')], ['clock', tr('Clock')], ['flash', tr('Flash')], ['ram', tr('RAM')], ['gpio', tr('GPIO')],
+  ['analog', tr('Analog in')], ['wireless', tr('Wireless')], ['logic', tr('Logic')], ['price', tr('Price')],
 ];
 const KEY_NUMBERS = [
-  ['clock', 'Clock'], ['flash', 'Flash'], ['ram', 'RAM'], ['gpio', 'GPIO pins'], ['logic', 'Logic level'], ['price', 'Price'],
+  ['clock', tr('Clock')], ['flash', tr('Flash')], ['ram', tr('RAM')], ['gpio', tr('GPIO pins')], ['logic', tr('Logic level')], ['price', tr('Price')],
 ];
 const VIEW_NAMES = ['iso', 'top', 'bottom', 'front', 'back', 'left', 'right'];
 
@@ -133,7 +135,7 @@ function applyTheme(mode, { persist = false } = {}) {
   if (el.btnTheme) {
     const isLight = next === 'light';
     el.btnTheme.setAttribute('aria-pressed', String(isLight));
-    const lbl = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+    const lbl = isLight ? tr('Switch to dark mode') : tr('Switch to light mode');
     el.btnTheme.setAttribute('aria-label', lbl);
     el.btnTheme.title = lbl;
   }
@@ -164,7 +166,7 @@ function renderHead(def) {
   el.tagline.hidden = !def.tagline;
   if (def.level) {
     const n = LEVELS[String(def.level).toLowerCase()] || 0;
-    el.level.innerHTML = `<span class="level__bars" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><span>${esc(def.level)}</span>`;
+    el.level.innerHTML = `<span class="level__bars" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><span>${esc(tr(def.level))}</span>`;
     el.level.hidden = false;
   } else el.level.hidden = true;
   el.head.classList.remove('is-swap'); void el.head.offsetWidth; el.head.classList.add('is-swap');
@@ -218,7 +220,7 @@ const block = (title, note, body, cls = '') => `
   </section>`;
 
 function renderLesson(def) {
-  el.lessonTitle.textContent = def.name ? `${def.name}: what you need to know` : 'Meet the board';
+  el.lessonTitle.textContent = def.name ? tr('{name}: what you need to know', { name: def.name }) : tr('Meet the board');
   const out = [];
 
   const cmp = def.compare || {};
@@ -226,18 +228,18 @@ function renderLesson(def) {
   const keyNumbers = tiles.length
     ? `<dl class="tiles">${tiles.map(([k, t]) => `<div class="tile"><dt>${esc(t)}</dt><dd>${esc(cmp[k])}</dd></div>`).join('')}</dl>` : '';
   if (def.summary || keyNumbers) {
-    out.push(block('In short', esc(metaLine(def)), `${def.summary ? `<p class="summary">${esc(def.summary)}</p>` : ''}${keyNumbers}`));
+    out.push(block(tr('In short'), esc(metaLine(def)), `${def.summary ? `<p class="summary">${esc(def.summary)}</p>` : ''}${keyNumbers}`));
   }
 
   const specs = list(def.specs).filter((r) => Array.isArray(r) && r.length >= 2);
   if (specs.length) {
-    out.push(block('Specs', 'The full data sheet in plain words.',
+    out.push(block(tr('Specs'), tr('The full data sheet in plain words.'),
       `<dl class="specs">${specs.map(([k, v]) => `<div class="specs__row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`));
   }
 
   const order = partOrder(def);
   if (order.length) {
-    out.push(block('What’s on the board', `${order.length} parts, numbered like the labels on the 3D model. Click one and the camera flies to it.`,
+    out.push(block(tr('What’s on the board'), tr('{n} parts, numbered like the labels on the 3D model. Click one and the camera flies to it.', { n: order.length }),
       `<ol class="parts">${order.map((id, i) => `
         <li><button type="button" class="part" data-part="${esc(id)}" data-from="lesson">
           <span class="chip">${i + 1}</span>
@@ -248,38 +250,38 @@ function renderLesson(def) {
 
   const good = list(def.highlights), bad = list(def.cautions);
   if (good.length || bad.length) {
-    out.push(block('Strengths and pitfalls', 'Why people love this board — and where beginners usually slip.',
+    out.push(block(tr('Strengths and pitfalls'), tr('Why people love this board — and where beginners usually slip.'),
       `<div class="duo">
-        ${good.length ? `<div><h4>Strengths</h4><ul class="ticks ticks--good">${good.map((t) => `<li>${icon('check')}${esc(t)}</li>`).join('')}</ul></div>` : ''}
-        ${bad.length ? `<div><h4>Watch out</h4><ul class="ticks ticks--warn">${bad.map((t) => `<li>${icon('warn')}${esc(t)}</li>`).join('')}</ul></div>` : ''}
+        ${good.length ? `<div><h4>${tr('Strengths')}</h4><ul class="ticks ticks--good">${good.map((t) => `<li>${icon('check')}${esc(t)}</li>`).join('')}</ul></div>` : ''}
+        ${bad.length ? `<div><h4>${tr('Watch out')}</h4><ul class="ticks ticks--warn">${bad.map((t) => `<li>${icon('warn')}${esc(t)}</li>`).join('')}</ul></div>` : ''}
       </div>`));
   }
 
   const notes = list(def.pinNotes).filter((n) => n && (n.title || n.text));
-  out.push(block('Pins', 'The contacts where sensors, motors and power connect.',
+  out.push(block(tr('Pins'), tr('The contacts where sensors, motors and power connect.'),
     `${notes.length ? `<div class="notes">${notes.map((n) => `<div class="note">${n.title ? `<h4>${esc(n.title)}</h4>` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>`).join('')}</div>` : ''}
-     <div class="pinbox"><p class="pinhint">${icon('cursor')}<span>Hover over any pin on the 3D board to see its name and function.</span></p>
-     <ul class="kinds" aria-label="Tooltip colours by pin type">${KIND_LEGEND.map(([k, t]) => `<li><span class="dot" data-kind="${k}"></span>${esc(t)}</li>`).join('')}</ul></div>`));
+     <div class="pinbox"><p class="pinhint">${icon('cursor')}<span>${tr('Hover over any pin on the 3D board to see its name and function.')}</span></p>
+     <ul class="kinds" aria-label="${esc(tr('Tooltip colours by pin type'))}">${KIND_LEGEND.map(([k, t]) => `<li><span class="dot" data-kind="${k}"></span>${esc(t)}</li>`).join('')}</ul></div>`));
 
   if (def.code && def.code.src) {
     const lang = String(def.code.lang || '');
     const langName = /^(micropython|upy)/i.test(lang) ? 'MicroPython' : /^py/i.test(lang) ? 'Python' : /^(cpp|c\+\+|c|ino|arduino)$/i.test(lang) ? 'Arduino C++' : lang;
-    out.push(block('First code', 'Copy it, upload it to the board and check that everything works.',
+    out.push(block(tr('First code'), tr('Copy it, upload it to the board and check that everything works.'),
       `<figure class="code">
         <figcaption class="code__bar">
-          <span class="code__title">${esc(def.code.title || 'First program')}</span>
+          <span class="code__title">${esc(def.code.title || tr('First program'))}</span>
           ${langName ? `<span class="code__lang">${esc(langName)}</span>` : ''}
-          <button type="button" class="code__copy" data-action="copy-code">${icon('copy')}<span>Copy</span></button>
+          <button type="button" class="code__copy" data-action="copy-code">${icon('copy')}<span>${tr('Copy')}</span></button>
         </figcaption>
-        <pre tabindex="0" aria-label="Source code"><code>${highlightCode(String(def.code.src), lang)}</code></pre>
+        <pre tabindex="0" aria-label="${esc(tr('Source code'))}"><code>${highlightCode(String(def.code.src), lang)}</code></pre>
       </figure>`));
   }
 
   const uses = list(def.uses);
-  if (uses.length) out.push(block('Where it shines', 'Project ideas this board suits best.', `<ol class="uses">${uses.map((t) => `<li><span>${esc(t)}</span></li>`).join('')}</ol>`));
+  if (uses.length) out.push(block(tr('Where it shines'), tr('Project ideas this board suits best.'), `<ol class="uses">${uses.map((t) => `<li><span>${esc(t)}</span></li>`).join('')}</ol>`));
 
   const facts = list(def.facts);
-  if (facts.length) out.push(block('Facts', '', `<div class="facts">${facts.map((t) => `<p class="fact">${esc(t)}</p>`).join('')}</div>`));
+  if (facts.length) out.push(block(tr('Facts'), '', `<div class="facts">${facts.map((t) => `<p class="fact">${esc(t)}</p>`).join('')}</div>`));
 
   el.lesson.innerHTML = out.join('');
 }
@@ -334,16 +336,16 @@ async function copyCode(btn) {
       document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
     } catch { ok = false; }
   }
-  btn.innerHTML = ok ? `${icon('check')}<span>Copied</span>` : `${icon('x')}<span>Couldn’t copy — select it manually</span>`;
+  btn.innerHTML = ok ? `${icon('check')}<span>${tr('Copied')}</span>` : `${icon('x')}<span>${tr('Couldn’t copy — select it manually')}</span>`;
   clearTimeout(btn._t);
-  btn._t = setTimeout(() => { btn.innerHTML = `${icon('copy')}<span>Copy</span>`; }, 1800);
+  btn._t = setTimeout(() => { btn.innerHTML = `${icon('copy')}<span>${tr('Copy')}</span>`; }, 1800);
 }
 
 // ───────────────────────── comparison ─────────────────────────
 function renderCompare() {
   if (!BOARDS.length) { el.compare.innerHTML = ''; return; }
   el.compare.innerHTML = `
-    <thead><tr><th scope="col">Board</th>${COMPARE_COLS.map(([, t]) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead>
+    <thead><tr><th scope="col">${esc(tr('Board'))}</th>${COMPARE_COLS.map(([, t]) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead>
     <tbody>${BOARDS.map((d) => {
       const c = d.compare || {};
       return `<tr data-board="${esc(d.id)}" data-from="compare">
@@ -374,21 +376,21 @@ function renderQuizInfo() {
   const n = quizQuestions(def).length;
   el.quizStart.disabled = !n || !viewer;
   el.btnQuiz.disabled = !n || !viewer;
-  el.quizStartLabel.textContent = n ? `Start the quiz · ${name}` : 'Quiz not ready yet';
-  if (!viewer) el.quizInfo.textContent = 'The quiz needs the 3D model, and it could not start in this browser.';
-  else if (!n) el.quizInfo.textContent = 'No questions written for this board yet — pick another one.';
+  el.quizStartLabel.textContent = n ? tr('Start the quiz · {name}', { name }) : tr('Quiz not ready yet');
+  if (!viewer) el.quizInfo.textContent = tr('The quiz needs the 3D model, and it could not start in this browser.');
+  else if (!n) el.quizInfo.textContent = tr('No questions written for this board yet — pick another one.');
   else {
     const b = best[def.id];
-    el.quizInfo.innerHTML = `${n} ${n === 1 ? 'question' : 'questions'}${b && b.total ? ` · best score <b>${Number(b.score) || 0} of ${Number(b.total) || 0}</b>` : ''}`;
+    el.quizInfo.innerHTML = `${n === 1 ? tr('{n} question', { n }) : tr('{n} questions', { n })}${b && b.total ? ` · ${tr('best score <b>{score} of {total}</b>', { score: Number(b.score) || 0, total: Number(b.total) || 0 })}` : ''}`;
   }
 
   if (el.asmStart) {
     const parts = partOrder(def).length;
     el.asmStart.disabled = !viewer; el.btnAsm.disabled = !viewer;
-    el.asmStartLabel.textContent = `Assemble · ${name}`;
+    el.asmStartLabel.textContent = tr('Assemble · {name}', { name });
     const t = Number(bestTime[def.id]);
-    el.asmInfo.innerHTML = !viewer ? 'Assembly needs the 3D model, and it could not start in this browser.'
-      : `${parts ? `${parts} labelled parts` : 'Every part of the board'}${t > 0 ? ` · best time <b>${clock(t)}</b>` : ''}`;
+    el.asmInfo.innerHTML = !viewer ? tr('Assembly needs the 3D model, and it could not start in this browser.')
+      : `${parts ? tr('{n} labelled parts', { n: parts }) : tr('Every part of the board')}${t > 0 ? ` · ${tr('best time <b>{time}</b>', { time: clock(t) })}` : ''}`;
   }
 }
 
@@ -400,16 +402,16 @@ function renderPartCard() {
   const many = order.length > 1;
   el.partcard.innerHTML = `
     <div class="panel__top">
-      <span class="panel__title">Part</span>
+      <span class="panel__title">${tr('Part')}</span>
       <span class="panel__count">${i >= 0 ? `${String(i + 1).padStart(2, '0')} / ${String(order.length).padStart(2, '0')}` : ''}</span>
-      <button type="button" class="iconbtn" data-action="part-close" aria-label="Close the part card">${icon('x')}</button>
+      <button type="button" class="iconbtn" data-action="part-close" aria-label="${esc(tr('Close the part card'))}">${icon('x')}</button>
     </div>
     <h3 class="partcard__name">${esc(p.name || id)}</h3>
     ${p.text ? `<p class="partcard__text">${esc(p.text)}</p>` : ''}
     <div class="partcard__nav">
-      <button type="button" class="iconbtn iconbtn--line" data-action="part-prev" aria-label="Previous part" ${many ? '' : 'disabled'}>${icon('left')}</button>
-      <button type="button" class="iconbtn iconbtn--line" data-action="part-next" aria-label="Next part" ${many ? '' : 'disabled'}>${icon('right')}</button>
-      <span class="hint">Drag to rotate,<br>pinch to zoom</span>
+      <button type="button" class="iconbtn iconbtn--line" data-action="part-prev" aria-label="${esc(tr('Previous part'))}" ${many ? '' : 'disabled'}>${icon('left')}</button>
+      <button type="button" class="iconbtn iconbtn--line" data-action="part-next" aria-label="${esc(tr('Next part'))}" ${many ? '' : 'disabled'}>${icon('right')}</button>
+      <span class="hint">${tr('Drag to rotate,<br>pinch to zoom')}</span>
     </div>`;
 }
 
@@ -418,8 +420,8 @@ function renderLegend() {
   const order = partOrder(def);
   el.legend.innerHTML = `
     <div class="panel__top">
-      <span class="panel__title">Labels · ${order.length} parts</span>
-      <button type="button" class="iconbtn" data-action="toggle-labels" aria-label="Hide labels">${icon('x')}</button>
+      <span class="panel__title">${tr('Labels · {n} parts', { n: order.length })}</span>
+      <button type="button" class="iconbtn" data-action="toggle-labels" aria-label="${esc(tr('Hide labels'))}">${icon('x')}</button>
     </div>
     <ol class="legend__list">${order.map((id, i) => `
       <li><button type="button" class="legend__item" data-part="${esc(id)}" data-from="legend"><span class="chip chip--sm">${i + 1}</span><span>${esc(partName(def, id))}</span></button></li>`).join('')}</ol>`;
@@ -430,22 +432,22 @@ function renderQuiz() {
   if (!qz || !def) { el.quiz.innerHTML = ''; return; }
   const total = qz.qs.length;
   const progress = `<div class="quiz__progress" aria-hidden="true">${qz.qs.map((_, i) => `<i class="${qz.results[i] ? 'is-' + qz.results[i] : (i === qz.i && !qz.done ? 'is-cur' : '')}"></i>`).join('')}</div>`;
-  const close = `<button type="button" class="iconbtn" data-action="quiz-exit" aria-label="End the quiz">${icon('x')}</button>`;
+  const close = `<button type="button" class="iconbtn" data-action="quiz-exit" aria-label="${esc(tr('End the quiz'))}">${icon('x')}</button>`;
 
   if (qz.done) {
     const ratio = total ? qz.score / total : 0;
-    const verdict = ratio === 1 ? 'Flawless — you know this board by sight.'
-      : ratio >= 0.6 ? 'Nice work. One more round and you’ll get them all.'
-      : 'Take another look at “What’s on the board” and try again — the parts stick quickly.';
+    const verdict = ratio === 1 ? tr('Flawless — you know this board by sight.')
+      : ratio >= 0.6 ? tr('Nice work. One more round and you’ll get them all.')
+      : tr('Take another look at “What’s on the board” and try again — the parts stick quickly.');
     el.quiz.innerHTML = `
-      <div class="panel__top"><span class="panel__title">Result · ${esc(def.name || def.id)}</span>${close}</div>
-      <p class="quiz__big" role="status">${qz.score}<span>of ${total}</span></p>
+      <div class="panel__top"><span class="panel__title">${tr('Result · {name}', { name: esc(def.name || def.id) })}</span>${close}</div>
+      <p class="quiz__big" role="status">${qz.score}<span>${tr('of {total}', { total })}</span></p>
       <p class="quiz__verdict">${verdict}</p>
       ${progress.replace('quiz__progress"', 'quiz__progress" style="margin:16px 0 0"')}
-      <p class="quiz__legend"><span><i style="background:var(--ok)"></i>first try</span><span><i style="background:var(--amber)"></i>took a few tries</span><span><i style="background:var(--bad)"></i>skipped</span></p>
+      <p class="quiz__legend"><span><i style="background:var(--ok)"></i>${tr('first try')}</span><span><i style="background:var(--amber)"></i>${tr('took a few tries')}</span><span><i style="background:var(--bad)"></i>${tr('skipped')}</span></p>
       <div class="quiz__foot">
-        <button type="button" class="btn btn--sm" data-action="quiz-restart">Play again</button>
-        <button type="button" class="btn btn--sm btn--ghost" data-action="quiz-to-lesson">Back to the lesson</button>
+        <button type="button" class="btn btn--sm" data-action="quiz-restart">${tr('Play again')}</button>
+        <button type="button" class="btn btn--sm btn--ghost" data-action="quiz-to-lesson">${tr('Back to the lesson')}</button>
       </div>`;
     return;
   }
@@ -453,22 +455,22 @@ function renderQuiz() {
   const q = qz.qs[qz.i];
   const last = qz.i === total - 1;
   const fb = qz.fb ? `<p class="quiz__fb ${qz.fb.ok ? 'is-ok' : 'is-bad'}">${icon(qz.fb.ok ? 'check' : 'x')}<span>${esc(qz.fb.text)}</span></p>` : '';
-  const hint = qz.hinted && !qz.locked ? `<p class="quiz__hint">${icon('bulb')}<span>${esc(q.hint || 'No hint for this one — look closely at the markings on the board.')}</span></p>` : '';
-  const idle = !qz.fb && !qz.hinted ? '<p class="quiz__idle">Click the part on the 3D model.</p>' : '';
+  const hint = qz.hinted && !qz.locked ? `<p class="quiz__hint">${icon('bulb')}<span>${esc(q.hint || tr('No hint for this one — look closely at the markings on the board.'))}</span></p>` : '';
+  const idle = !qz.fb && !qz.hinted ? `<p class="quiz__idle">${tr('Click the part on the 3D model.')}</p>` : '';
   const buttons = qz.locked
-    ? `<button type="button" class="btn btn--sm" data-action="quiz-next">${last ? 'See the result' : 'Next'}${icon('right')}</button>`
-    : `<button type="button" class="btn btn--sm btn--ghost" data-action="quiz-hint" ${qz.hinted ? 'disabled' : ''}>${icon('bulb')}Hint</button>
-       <button type="button" class="btn btn--sm btn--ghost" data-action="quiz-skip">Skip</button>`;
+    ? `<button type="button" class="btn btn--sm" data-action="quiz-next">${last ? tr('See the result') : tr('Next')}${icon('right')}</button>`
+    : `<button type="button" class="btn btn--sm btn--ghost" data-action="quiz-hint" ${qz.hinted ? 'disabled' : ''}>${icon('bulb')}${tr('Hint')}</button>
+       <button type="button" class="btn btn--sm btn--ghost" data-action="quiz-skip">${tr('Skip')}</button>`;
   el.quiz.innerHTML = `
     <div class="panel__top">
-      <span class="panel__title">Find the part</span>
-      <span class="panel__count">Question ${qz.i + 1} of ${total}</span>
+      <span class="panel__title">${tr('Find the part')}</span>
+      <span class="panel__count">${tr('Question {n} of {total}', { n: qz.i + 1, total })}</span>
       ${close}
     </div>
     ${progress}
     <p class="quiz__q">${esc(q.q)}</p>
     <div role="status" aria-live="polite">${fb}${hint}${idle}</div>
-    <div class="quiz__foot">${buttons}<span class="quiz__score">Score: <b>${qz.score}</b></span></div>`;
+    <div class="quiz__foot">${buttons}<span class="quiz__score">${tr('Score:')} <b>${qz.score}</b></span></div>`;
 }
 
 /** Brings panels, buttons and markers in line with the current state. */
@@ -488,7 +490,7 @@ function syncUI() {
   el.stage.classList.toggle('is-asm', asmOn);
   if (el.top) el.top.classList.toggle('is-asm', asmOn);
   el.btnAsm.setAttribute('aria-pressed', String(asmOn));
-  el.btnAsmLabel.textContent = asmOn ? 'Exit assembly' : 'Assemble it';
+  el.btnAsmLabel.textContent = asmOn ? tr('Exit assembly') : tr('Assemble it');
 
   el.btnRotate.setAttribute('aria-pressed', String(state.rotate));
   el.btnLabels.setAttribute('aria-pressed', String(state.labels));
@@ -529,7 +531,7 @@ function updateMarkers() {
     if (vis !== m.vis) {
       m.vis = vis; m.el.classList.toggle('is-off', !vis);
       const row = legendRow(m.id);
-      if (row) { row.classList.toggle('is-far', !vis); row.title = vis ? '' : 'Not visible from this side — turn the board over'; }
+      if (row) { row.classList.toggle('is-far', !vis); row.title = vis ? '' : tr('Not visible from this side — turn the board over'); }
     }
   }
 }
@@ -560,12 +562,12 @@ function onHover(e) {
     const owner = !state.quiz && e.id && def.parts && def.parts[e.id] ? def.parts[e.id].name : '';
     showTip(`pin:${p.name}:${p.fn}:${e.id || ''}`,
       `<div class="tip__pin"><span class="dot" data-kind="${kind}"></span><b>${esc(p.name)}</b><span class="tip__kind">${esc(KIND[kind])}</span></div>
-       ${p.fn ? `<div class="tip__fn">${esc(p.fn)}</div>` : ''}${owner ? `<div class="tip__more">${esc(owner)}</div>` : ''}`, e.x, e.y);
+       ${p.fn ? `<div class="tip__fn">${esc(tr(p.fn))}</div>` : ''}${owner ? `<div class="tip__more">${esc(owner)}</div>` : ''}`, e.x, e.y);
     hotPart(null);
     return;
   }
   if (e.type === 'part' && e.id && def.parts && def.parts[e.id] && !state.quiz) {
-    showTip(`part:${e.id}`, `<div>${esc(def.parts[e.id].name || e.id)}</div>${state.part === e.id ? '' : '<div class="tip__more">click for details</div>'}`, e.x, e.y);
+    showTip(`part:${e.id}`, `<div>${esc(def.parts[e.id].name || e.id)}</div>${state.part === e.id ? '' : `<div class="tip__more">${tr('click for details')}</div>`}`, e.x, e.y);
     hotPart(e.id);
     return;
   }
@@ -636,14 +638,14 @@ function quizAnswer(id) {
     if (clean) qz.score++;
     qz.results[qz.i] = clean ? 'ok' : 'late';
     qz.locked = true;
-    qz.fb = { ok: true, text: `Correct — ${partName(def, id)}.` };
+    qz.fb = { ok: true, text: tr('Correct — {name}.', { name: partName(def, id) }) };
     if (boardReady()) viewer.highlight(id);
     renderQuiz();
     qz.timer = setTimeout(nextQuestion, 2200);
   } else {
     if (qz.tries === 0) track({ k: 'quiz', b: def.id, i: quizIndex(def, q), ok: false });
     qz.tries++;
-    qz.fb = { ok: false, text: def.parts && def.parts[id] ? `Not quite — that’s “${partName(def, id)}”. Try again.` : 'Not quite. Try again.' };
+    qz.fb = { ok: false, text: def.parts && def.parts[id] ? tr('Not quite — that’s “{name}”. Try again.', { name: partName(def, id) }) : tr('Not quite. Try again.') };
     renderQuiz();
   }
 }
@@ -654,7 +656,7 @@ function quizSkip() {
   const q = qz.qs[qz.i], id = quizTargets(q).find((t) => def.parts && def.parts[t]);
   if (qz.tries === 0) track({ k: 'quiz', b: def.id, i: quizIndex(def, q), ok: false });   // skipped without a single try
   qz.results[qz.i] = 'skip'; qz.locked = true;
-  qz.fb = { ok: false, text: `Answer: ${partName(def, id)}. It’s highlighted on the board.` };
+  qz.fb = { ok: false, text: tr('Answer: {name}. It’s highlighted on the board.', { name: partName(def, id) }) };
   if (boardReady() && id) { viewer.focus(id, motion()); qz.focused = true; }
   renderQuiz(); focusQuizButton('quiz-next');
 }
@@ -752,6 +754,7 @@ function loadBoard(def) {
     try {
       if (def._remote && !def._hydrated) {
         await hydrateBoardDef(def);
+        localize(def);
         if (def !== state.def) return;
         renderHead(def);
         renderLesson(def);
@@ -761,7 +764,7 @@ function loadBoard(def) {
       await viewer.show(def);
     } catch (err) {
       console.error(`[${SITE}] failed to build board "${def.id}"`, err);
-      if (def === state.def) { state.ready = null; buildMarkers(); sceneError(`Couldn’t build the 3D model of ${def.name || def.id}. The lesson below still works — or pick another board.`); }
+      if (def === state.def) { state.ready = null; buildMarkers(); sceneError(tr('Couldn’t build the 3D model of {name}. The lesson below still works — or pick another board.', { name: def.name || def.id })); }
       if (!state.booted) { state.booted = true; buildThumbs(); }   // the other boards still need their thumbnails
       return;
     }
@@ -798,7 +801,7 @@ async function buildThumbs() {
     await wait(120);
     let url = false;
     try {
-      if (def._remote && !def._hydrated) await hydrateBoardDef(def);
+      if (def._remote && !def._hydrated) { await hydrateBoardDef(def); localize(def); }
       url = (await enqueue(() => viewer.thumbnail(def, { w: 360, h: 248, view: 'iso' }))) || false;
     }
     catch (err) { console.warn(`[${SITE}] thumbnail for "${def.id}" failed`, err); }
@@ -813,7 +816,7 @@ function initViewer() {
   } catch (err) {
     console.error(`[${SITE}] 3D failed to start`, err);
     viewer = null;
-    sceneError('Couldn’t start 3D — WebGL seems to be disabled in this browser. The lesson and the comparison table below work without the model.');
+    sceneError(tr('Couldn’t start 3D — WebGL seems to be disabled in this browser. The lesson and the comparison table below work without the model.'));
     el.toolbar.hidden = true;
     for (const d of BOARDS) { thumbs.set(d.id, false); paintThumb(d.id, false); }
     return;
@@ -1045,7 +1048,7 @@ async function startAssembly({ scroll = false } = {}) {
       try { asmModule = await import('./core/assembly.js'); }
       catch (err) {
         console.info(`[${SITE}] assembly module is not available yet`, err && err.message ? err.message : err);
-        toast('Assembly mode is coming soon.');
+        toast(tr('Assembly mode is coming soon.'));
         return;
       }
     }
@@ -1073,7 +1076,7 @@ async function startAssembly({ scroll = false } = {}) {
     console.error(`[${SITE}] assembly failed to start`, err);
     try { if (asm && asm.active) asm.stop(); } catch { /* ignore */ }
     setAssembling(false);
-    toast('Assembly mode could not start for this board.');
+    toast(tr('Assembly mode could not start for this board.'));
   } finally {
     asmBusy = false;
   }
@@ -1136,7 +1139,7 @@ async function loadRemoteBoards(apiBase) {
   for (const def of remote) {
     if (!known.has(def.id)) {
       known.add(def.id);
-      BOARDS.push(def);
+      BOARDS.push(localize(def));
       added.push(def);
     }
   }
@@ -1174,8 +1177,8 @@ function init() {
   if (!BOARDS.length) {
     setLoading(false);
     el.toolbar.hidden = true; el.rail.hidden = true;
-    sceneError('No boards loaded yet. Refresh the page in a moment.');
-    el.lesson.innerHTML = '<p class="muted">Lessons will appear together with the boards.</p>';
+    sceneError(tr('No boards loaded yet. Refresh the page in a moment.'));
+    el.lesson.innerHTML = `<p class="muted">${tr('Lessons will appear together with the boards.')}</p>`;
     el.quizStart.disabled = true;
     initLab();
     return;

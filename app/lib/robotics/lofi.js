@@ -1,5 +1,6 @@
 // Sequential Lofi playlist player using locally cached tracks (/audio/lofi*.m4a) or custom R2/CDN playlist.
 // Usage: import { toggleLofi, setLofi, isLofiOn, nextLofiTrack, mountLofi } from './lofi.js'
+import { t as tr } from './i18n.js';
 
 const KEY = 'rl.lofi';
 const KEY_IDX = 'rl.lofi.idx';
@@ -87,15 +88,15 @@ function configureAudioEl(el, src) {
 }
 
 function emitChange() {
-  const tr = currentTrack();
+  const cur = currentTrack();
   try {
     window.dispatchEvent(new CustomEvent('lofi:change', {
       detail: {
         on: A.on,
         index: A.index,
         total: A.playlist.length,
-        title: tr?.title || 'Lofi',
-        src: tr?.src || '',
+        title: cur?.title || 'Lofi',
+        src: cur?.src || '',
       },
     }));
   } catch {}
@@ -260,23 +261,23 @@ export function mountLofi() {
   b.type = 'button';
   b.className = 'lofi-btn';
   b.setAttribute('aria-pressed', String(A.on));
-  b.setAttribute('aria-label', 'Lofi music');
+  b.setAttribute('aria-label', tr('Lofi music'));
   b.innerHTML = '<span class="lofi-t">Lofi</span><span class="lofi-eq" aria-hidden="true"><i></i><i></i><i></i></span>';
   b.addEventListener('click', () => toggleLofi());
 
   const next = document.createElement('button');
   next.type = 'button';
   next.className = 'lofi-next';
-  next.setAttribute('aria-label', 'Next Lofi track');
-  next.title = 'Next Lofi track';
+  next.setAttribute('aria-label', tr('Next Lofi track'));
+  next.title = tr('Next Lofi track');
   next.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 3.2v9.6a.6.6 0 0 0 .93.5l6.6-4.8a.6.6 0 0 0 0-.98l-6.6-4.8A.6.6 0 0 0 3 3.2zM11.6 3.2v9.6a.7.7 0 0 0 1.4 0V3.2a.7.7 0 0 0-1.4 0z"/></svg>';
   next.hidden = A.playlist.length <= 1;
   next.addEventListener('click', () => nextLofiTrack());
 
   const syncLabels = () => {
-    const tr = currentTrack();
+    const cur = currentTrack(), args = { i: A.index + 1, total: A.playlist.length, title: cur?.title || 'Lofi' };
     b.setAttribute('aria-pressed', String(A.on));
-    b.title = `Lofi (${A.index + 1}/${A.playlist.length}): ${tr?.title || 'Lofi'} — click to ${A.on ? 'pause' : 'play'}`;
+    b.title = A.on ? tr('Lofi ({i}/{total}): {title} — click to pause', args) : tr('Lofi ({i}/{total}): {title} — click to play', args);
     next.hidden = A.playlist.length <= 1;
   };
   syncLabels();
