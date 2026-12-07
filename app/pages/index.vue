@@ -261,6 +261,7 @@ onBeforeUnmount(() => {
         <div class="foot__end">
           <a class="foot__top" href="#sec-stage" data-scroll><svg class="ico" aria-hidden="true"><use href="#i-up" /></svg><span>Back to top</span></a>
           <p class="foot__meta">three.js · WebGL</p>
+          <p class="foot__meta">Powered by <a href="https://metoolzy.com/" target="_blank" rel="noopener">Metoolzy</a> · <a href="https://aurion.io.vn/" target="_blank" rel="noopener" title="Aurion — system-wide audio enhancer for Mac &amp; Windows">Aurion</a> · <a href="https://vault2fa.io.vn/" target="_blank" rel="noopener" title="Vault2FA — 2FA authenticator in your browser">Vault2FA</a></p>
         </div>
       </div>
     </footer>
