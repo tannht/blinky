@@ -28,6 +28,11 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#0e1319' },
       ],
       link: [{ rel: 'icon', href: 'data:,' }],
+      script: [
+        { src: 'https://www.googletagmanager.com/gtm.js?id=GTM-TLDZVT7M', async: true },
+        // gtm.start/gtm.js event is what fires GTM's "All Pages" triggers
+        { innerHTML: "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});" },
+      ],
     },
   },
 })
