@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>blinky-logo</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a2531"/><stop offset="1" stop-color="#0b1016"/></linearGradient>
+    <radialGradient id="glow" cx="206" cy="240" r="70" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f0884f" stop-opacity=".55"/><stop offset="1" stop-color="#f0884f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="#47d7e4" stroke-width="20" stroke-linecap="round"><path d="M196 84V136M196 376V428M84 196H136M376 196H428"/><path d="M256 84V136M256 376V428M84 256H136M376 256H428"/><path d="M316 84V136M316 376V428M84 316H136M376 316H428"/></g>
+  <rect x="136" y="136" width="240" height="240" rx="44" fill="#16212c" stroke="#47d7e4" stroke-width="20"/>
+  <circle cx="206" cy="240" r="70" fill="url(#glow)"/>
+  <circle cx="206" cy="240" r="30" fill="#f0884f"/>
+  <circle cx="196" cy="230" r="9" fill="#ffd9c2"/>
+  <path d="M276 236Q306 262 336 236" fill="none" stroke="#f0884f" stroke-width="18" stroke-linecap="round"/>
+  <path d="M228 312Q256 330 284 312" fill="none" stroke="#47d7e4" stroke-width="14" stroke-linecap="round"/>
+</svg>
