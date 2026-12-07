@@ -766,9 +766,9 @@ class Lab {
   _showSaves(naming = false) {
     const o = this.el.overlay; o.hidden = false;
     o.innerHTML = `<div class="lab-sheet lab-saves"><header><h3>${tr('Saved workbenches')}</h3><span class="lab-savehead">
-        <input class="lab-input lab-savesearch" type="search" hidden placeholder="${tr('Search saved workbenches')}" aria-label="${tr('Search saved workbenches')}">
         <button class="lab-btn lab-ico lab-icon-only lab-savesearch-btn" type="button" data-tip="${tr('Search')}" aria-label="${tr('Search saved workbenches')}" aria-expanded="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.4 10.4 3.6 3.6"/></svg></button>
-        <button class="lab-btn" data-lab="close-overlay">${tr('Close')}</button></span></header>
+        <input class="lab-input lab-savesearch" type="search" hidden placeholder="${tr('Search saved workbenches')}" aria-label="${tr('Search saved workbenches')}">
+        <button class="lab-btn lab-ico lab-icon-only" data-lab="close-overlay" data-tip="${tr('Close')}" aria-label="${tr('Close')}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4 4 12"/></svg></button></span></header>
       <form class="lab-savenew"><input class="lab-input" maxlength="60" value="${esc(this.driveFile?.title || this._defaultTitle())}" aria-label="${tr('Name for this workbench')}"><button class="lab-btn lab-primary" type="submit">${tr('Save as new')}</button></form>
       <p class="lab-savestatus" role="status"></p>
       <div class="lab-savelist"><p class="lab-muted">${tr('Loading your saved workbenches…')}</p></div></div>`;
@@ -1231,7 +1231,7 @@ class Lab {
   _showMissions() {
     const o = this.el.overlay; o.hidden = false;
     const names = (m) => m.parts.filter(p => p.type.startsWith('board:')).map(p => this._def(p.type).name).join(' + ');
-    o.innerHTML = `<div class="lab-sheet"><header><h3>${tr('Missions')}</h3><button class="lab-btn" data-lab="close-overlay">${tr('Close')}</button></header><div class="lab-grid">` +
+    o.innerHTML = `<div class="lab-sheet"><header><h3>${tr('Missions')}</h3><button class="lab-btn lab-ico lab-icon-only" data-lab="close-overlay" data-tip="${tr('Close')}" aria-label="${tr('Close')}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4 4 12"/></svg></button></header><div class="lab-grid">` +
       this.missions.map((m, i) => `<button class="lab-card${m === this.mission ? ' on' : ''}" data-lab="mission" data-v="${m.id}"><small>${String(i + 1).padStart(2, '0')} · ${esc(tr(m.level || ''))}${m.minutes ? ' · ' + m.minutes + ' ' + tr('min') : ''}</small><b>${esc(m.title)}</b><span>${esc(m.goal)}</span><em>${esc(names(m))}</em></button>`).join('') +
       `<button class="lab-card lab-free" data-lab="free"><small>${tr('Sandbox')}</small><b>${tr('Free build')}</b><span>${tr('An empty bench. Any boards, any parts, your own wiring.')}</span><em>${tr('All 8 boards')}</em></button></div></div>`;
   }
