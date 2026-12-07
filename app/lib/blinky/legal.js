@@ -14,13 +14,13 @@ const DOCS = {
       sections: [
         ['What stays in your browser', `<ul>
           <li>Boards, parts and wires you place on the workbench live in your browser tab only. Blinky does not send them to any server of ours.</li>
-          <li>Blinky itself sets no cookies and stores nothing in your browser's local storage.</li></ul>`],
+          <li>Blinky itself sets no cookies. Only if you sign in with Google, your browser's local storage keeps your name, email, photo link and the Google access token (valid for about one hour) so you stay signed in after a reload. This stays on your device; <b>Sign out</b> deletes it.</li></ul>`],
         ['Usage statistics', `<p>We use Google Tag Manager with Google Analytics to count visits and see which pages are used, so we can improve the site. Google may set cookies and receives technical data such as your IP address, browser, device type and pages viewed. We do not send your name, email, Google account or workbench to analytics. You can block this with your browser's tracking protection or an ad blocker; the site keeps working.</p>`],
         ['Google sign-in and Drive (optional)', `<ul>
           <li>If you press <b>Sign in</b> or <b>Save to Drive</b>, Google asks you to sign in and grant: your basic profile (name, email address and photo) and <code>https://www.googleapis.com/auth/drive.file</code>. The Drive permission lets Blinky create and open only the files Blinky made. Blinky cannot see, open or change any other file in your Drive.</li>
-          <li>Your name, email and photo are only shown in the top bar of the page so you know which account is signed in. They are not stored or sent to us or to analytics.</li>
+          <li>Your name, email and photo are only shown in the top bar of the page so you know which account is signed in. They are kept only in your browser (see above) and are never sent to us or to analytics.</li>
           <li>Blinky saves one file, <b>Blinky workbench.json</b>, in your own Google Drive. It contains the parts on your bench, their positions, the wires and pin settings. Nothing else.</li>
-          <li>Your browser talks to Google directly. The file and your Google access token never pass through our servers. The token is kept in memory for about one hour and is gone when you close or reload the page.</li>
+          <li>Your browser talks to Google directly. The file and your Google access token never pass through our servers. The token expires after about one hour.</li>
           <li>Blinky's use and transfer of information received from Google APIs adheres to the ${GDATA}, including the Limited Use requirements. We do not use this data for advertising, sell it, or let humans read it.</li>
           <li>To stop: choose <b>Sign out</b>, or revoke Blinky at ${PERMS}. To delete the saved file, delete <b>Blinky workbench.json</b> in Google Drive.</li></ul>`],
         ['What our hosting sees', `<p>The site is served by Cloudflare. Like any web host, Cloudflare processes technical data such as your IP address and browser type to deliver the page and protect it from abuse.</p>`],
@@ -35,13 +35,13 @@ const DOCS = {
       sections: [
         ['Những gì chỉ nằm trong trình duyệt', `<ul>
           <li>Bo mạch, linh kiện và dây bạn đặt trên bàn mạch chỉ nằm trong tab trình duyệt. Blinky không gửi chúng về máy chủ nào của chúng tôi.</li>
-          <li>Bản thân Blinky không đặt cookie và không lưu gì vào local storage của trình duyệt.</li></ul>`],
+          <li>Bản thân Blinky không đặt cookie. Chỉ khi bạn đăng nhập Google, local storage của trình duyệt mới lưu tên, email, link ảnh đại diện và mã truy cập Google (có hạn khoảng một giờ) để bạn không bị đăng xuất khi tải lại trang. Dữ liệu này chỉ nằm trên thiết bị của bạn; <b>Đăng xuất</b> sẽ xoá nó.</li></ul>`],
         ['Thống kê sử dụng', `<p>Chúng tôi dùng Google Tag Manager và Google Analytics để đếm lượt truy cập và xem trang nào được dùng nhiều, nhằm cải thiện trang. Google có thể đặt cookie và nhận dữ liệu kỹ thuật như địa chỉ IP, trình duyệt, loại thiết bị và các trang đã xem. Chúng tôi không gửi tên, email, tài khoản Google hay bàn mạch của bạn tới công cụ thống kê. Bạn có thể chặn bằng tính năng chống theo dõi của trình duyệt hoặc trình chặn quảng cáo; trang vẫn hoạt động bình thường.</p>`],
         ['Đăng nhập Google và Drive (không bắt buộc)', `<ul>
           <li>Khi bạn bấm <b>Đăng nhập</b> hoặc <b>Lưu vào Drive</b>, Google sẽ yêu cầu bạn đăng nhập và cấp quyền: thông tin hồ sơ cơ bản (tên, địa chỉ email và ảnh đại diện) và <code>https://www.googleapis.com/auth/drive.file</code>. Quyền Drive chỉ cho Blinky tạo và mở những file do Blinky tạo ra. Blinky không thể xem, mở hay sửa bất kỳ file nào khác trong Drive của bạn.</li>
-          <li>Tên, email và ảnh đại diện chỉ được hiển thị trên thanh trên cùng của trang để bạn biết tài khoản nào đang đăng nhập. Chúng không được lưu lại hay gửi cho chúng tôi hoặc công cụ thống kê.</li>
+          <li>Tên, email và ảnh đại diện chỉ được hiển thị trên thanh trên cùng của trang để bạn biết tài khoản nào đang đăng nhập. Chúng chỉ được giữ trong trình duyệt của bạn (xem ở trên) và không bao giờ được gửi cho chúng tôi hoặc công cụ thống kê.</li>
           <li>Blinky lưu một file <b>Blinky workbench.json</b> trong Google Drive của chính bạn. File chứa các linh kiện trên bàn mạch, vị trí, dây nối và cài đặt chân. Không có gì khác.</li>
-          <li>Trình duyệt của bạn làm việc trực tiếp với Google. File và mã truy cập Google không bao giờ đi qua máy chủ của chúng tôi. Mã truy cập chỉ được giữ trong bộ nhớ khoảng một giờ và mất khi bạn đóng hoặc tải lại trang.</li>
+          <li>Trình duyệt của bạn làm việc trực tiếp với Google. File và mã truy cập Google không bao giờ đi qua máy chủ của chúng tôi. Mã truy cập hết hạn sau khoảng một giờ.</li>
           <li>Việc Blinky sử dụng và chuyển giao thông tin nhận từ Google API tuân thủ ${GDATA}, bao gồm các yêu cầu Limited Use. Chúng tôi không dùng dữ liệu này cho quảng cáo, không bán và không để người đọc.</li>
           <li>Để ngừng: chọn <b>Đăng xuất</b>, hoặc thu hồi quyền của Blinky tại ${PERMS}. Để xoá file đã lưu: xoá <b>Blinky workbench.json</b> trong Google Drive.</li></ul>`],
         ['Bên lưu trữ trang thấy gì', `<p>Trang được phân phối qua Cloudflare. Như mọi dịch vụ lưu trữ web, Cloudflare xử lý dữ liệu kỹ thuật như địa chỉ IP và loại trình duyệt để hiển thị trang và chống lạm dụng.</p>`],

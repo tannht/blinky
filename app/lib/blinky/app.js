@@ -1,6 +1,6 @@
 // Blinky Robotics Lab — site UI: 3D board stage, lab mount point, lesson, "find the part" quiz, comparison table.
 import { Viewer } from './core/viewer.js';
-import { setDriveClient, driveEnabled, preloadDrive, signIn, signOut, onAuth } from './lab/drive.js';
+import { setDriveClient, driveEnabled, preloadDrive, signIn, signOut, onAuth, getUser } from './lab/drive.js';
 import { BOARDS as RAW_BOARDS } from './boards/index.js';
 import { fetchBoardCatalog, hydrateBoardDef } from './core/boardSchema.js';
 import { mountLofi, setLofiSource } from './lofi.js';
@@ -1034,7 +1034,7 @@ function mountAuth() {
     if (!u) close();
   };
   const offAuth = onAuth(render);
-  render(null);
+  render(getUser());
   const onBtn = () => {
     if (box.classList.contains('is-in')) { const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); return; }
     signIn().then(() => toast(tr('Signed in. Save to Drive is ready on the workbench.')), (e) => toast(
