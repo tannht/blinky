@@ -261,3 +261,6 @@ html.lab-noscroll, html.lab-noscroll body { overflow: hidden !important; }
 @media (max-width: 600px) { .lab-savelist-ul li { flex-direction: column; align-items: stretch; } .lab-savelist-ul li > span { justify-content: flex-end; } }
 /* sheet header icons sit at the right edge: keep their tooltips inside the sheet */
 .lab-sheet header .lab-icon-only[data-tip]::after { left: auto; right: 0; transform: none; }
+.lab-savehead { flex: 1; }   /* title, search icon and box on the left; the X stays at the right edge */
+.lab-savehead h3 { margin-right: 4px; white-space: nowrap; }
+.lab-sheet header .lab-savehead .lab-icon-only[data-tip]::after { left: 0; right: auto; }
