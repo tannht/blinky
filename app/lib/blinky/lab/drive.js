@@ -104,18 +104,34 @@ const multipart = (metadata, data) => {
   return form;
 };
 
+// All saves live in one "Blinky" folder (created on first use). Cached per session; reset on failure so a retry works.
+let folder = null;
+const getFolder = () => folder ||= (async () => {
+  const q = encodeURIComponent("appProperties has { key='blinkyFolder' and value='1' } and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  const found = (await (await api(`/drive/v3/files?q=${q}&spaces=drive&pageSize=1&fields=files(id)`)).json()).files?.[0];
+  if (found) return found.id;
+  const r = await api('/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Blinky', mimeType: 'application/vnd.google-apps.folder', appProperties: { blinkyFolder: '1' } }) });
+  return (await r.json()).id;
+})().catch((e) => { folder = null; throw e; });
+
 /** Saved workbenches, newest first: [{ id, title, modified, mission, parts, wires }]. */
 export async function listSaves() {
   const q = encodeURIComponent(`(appProperties has { key='blinky' and value='1' } or name='${LEGACY_NAME}') and trashed=false`);
-  const r = await api(`/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&pageSize=100&fields=files(id,name,modifiedTime,appProperties)`);
-  return ((await r.json()).files || []).map((f) => {
+  const r = await api(`/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime%20desc&pageSize=100&fields=files(id,name,modifiedTime,appProperties,parents)`);
+  const files = (await r.json()).files || [];
+  const dir = await getFolder();
+  // one-time move of older saves out of My Drive root; best effort, the list is correct either way
+  for (const f of files) if (!(f.parents || []).includes(dir)) api(`/drive/v3/files/${encodeURIComponent(f.id)}?addParents=${dir}&removeParents=${(f.parents || []).join(',')}`, { method: 'PATCH' }).catch(() => {});
+  return files.map((f) => {
     const p = f.appProperties || {};
     return { id: f.id, title: p.title || f.name.replace(/^Blinky - |\.json$/g, ''), modified: f.modifiedTime, legacy: !p.blinky, mission: p.mission || '', parts: Number(p.parts) || 0, wires: Number(p.wires) || 0 };
   });
 }
 
 export async function createSave(title, data, info) {
-  const r = await api('/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: multipart(meta(title, info), data) });
+  const parents = [await getFolder()];
+  const r = await api('/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: multipart({ ...meta(title, info), parents }, data) });
   return (await r.json()).id;
 }
 
